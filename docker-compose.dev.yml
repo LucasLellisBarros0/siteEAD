@@ -1,0 +1,36 @@
+# Overrides para desenvolvimento local — usar junto com o compose principal:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#
+# Expõe as portas no host e remove os labels do Traefik (não existe em dev).
+services:
+  app:
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+
+  nginx:
+    ports:
+      - "8080:80"
+    networks:
+      - univag_network
+    labels: []
+
+  mysql:
+    # 3307 no host: a porta 3306 já está em uso pelo MySQL do projeto "zoom adm" legado.
+    ports:
+      - "3307:3306"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  phpmyadmin:
+    ports:
+      - "8081:80"
+    networks:
+      - univag_network
+    labels: []
+
+networks:
+  traefik_proxy:
+    external: false

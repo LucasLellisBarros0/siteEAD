@@ -1,0 +1,527 @@
+{
+    "site": {
+        "site_name": "UNIVAG EAD",
+        "logo_text": "UNIVAG",
+        "top_links": [
+            {
+                "label": "0800 646 1210",
+                "url": "tel:08006461210",
+                "icon": "bi-telephone"
+            },
+            {
+                "label": "+55 (65) 3688-6124",
+                "url": "tel:+556536886124",
+                "icon": "bi-telephone"
+            },
+            {
+                "label": "(65) 3688-6054",
+                "url": "tel:+556536886054",
+                "icon": "bi-telephone"
+            },
+            {
+                "label": "Biblioteca",
+                "url": "#",
+                "icon": "bi-book"
+            },
+            {
+                "label": "Ouvidoria",
+                "url": "#",
+                "icon": "bi-chat-dots"
+            }
+        ],
+        "main_menu": [
+            {
+                "label": "Cursos",
+                "url": "#cursos"
+            },
+            {
+                "label": "Processo Seletivo",
+                "url": "#"
+            },
+            {
+                "label": "Bolsas e Parcelamento",
+                "url": "#bolsas"
+            },
+            {
+                "label": "Manuais",
+                "url": "/manuais/"
+            },
+            {
+                "label": "Sobre o UNIVAG",
+                "url": "#porque-univag"
+            },
+            {
+                "label": "Calendário",
+                "url": "/calendar"
+            },
+            {
+                "label": "FAQ",
+                "url": "/faq"
+            },
+            {
+                "label": "Atendimento",
+                "url": "/contact"
+            }
+        ],
+        "footer_ctas": [
+            {
+                "label": "Consulta e-MEC",
+                "url": "#"
+            },
+            {
+                "label": "Fale Conosco",
+                "url": "#"
+            },
+            {
+                "label": "Manual do Aluno",
+                "url": "/manuais/"
+            }
+        ],
+        "footer_columns": [
+            {
+                "title": "Vestibulando",
+                "links": [
+                    {
+                        "label": "Cursos",
+                        "url": "#cursos"
+                    },
+                    {
+                        "label": "Bolsas",
+                        "url": "#bolsas"
+                    }
+                ]
+            },
+            {
+                "title": "Aluno",
+                "links": [
+                    {
+                        "label": "Portal do Aluno",
+                        "url": "#"
+                    },
+                    {
+                        "label": "Manual do Aluno",
+                        "url": "/manuais/"
+                    }
+                ]
+            },
+            {
+                "title": "UNIVAG",
+                "links": [
+                    {
+                        "label": "Quem Somos",
+                        "url": "#porque-univag"
+                    },
+                    {
+                        "label": "Estrutura",
+                        "url": "/page?slug=campus"
+                    }
+                ]
+            }
+        ],
+        "addresses": [
+            {
+                "title": "Campus - Várzea Grande",
+                "description": "Unidade: Sede\r\nAv. Dom Orlando Chaves, 2655\r\nVárzea Grande - MT",
+                "url": "#"
+            },
+            {
+                "title": "Campus - Cuiabá",
+                "description": "Unidade: Morada do Ouro\r\nAv. Mário Augusto Vieira, 269\r\nCuiabá - MT",
+                "url": "#"
+            },
+            {
+                "title": "Teste - Campus",
+                "description": "Unidade: Morada do Ouro\r\nAv. Mário Augusto Vieira, 269\r\nCuiabá - MT",
+                "url": ""
+            }
+        ],
+        "privacy_text": "Política de Privacidade",
+        "privacy_url": "/site-image?key=cookie_policy_pdf",
+        "whatsapp_number": "5565992088028",
+        "copyright": "Copyright© - 2026",
+        "cookie_banner": {
+            "enabled": true,
+            "text": "Nós usamos cookies e outras tecnologias semelhantes para melhorar a sua experiência em nossos serviços. Ao utilizar nosso site, você concorda com tal monitoramento. Para mais informações, consulte nossa",
+            "button_text": "Prosseguir",
+            "policy_text": "Política de Privacidade",
+            "policy_url": ""
+        },
+        "contact_emails": [
+            "marlon.bordin@univag.edu.br"
+        ],
+        "contact_form": {
+            "enabled": true,
+            "title": "Envie uma mensagem",
+            "subtitle": "Preencha o formulário abaixo e entraremos em contato."
+        },
+        "whatsapp_button": {
+            "enabled": true,
+            "phone": "5565992088028",
+            "color": "#d425af",
+            "icon": "whatsapp"
+        },
+        "social_links": [
+            {"icon": "bi-instagram", "color": "#E1306C", "label": "Instagram", "url": ""},
+            {"icon": "bi-facebook",  "color": "#1877F2", "label": "Facebook",  "url": ""},
+            {"icon": "bi-youtube",   "color": "#FF0000", "label": "YouTube",   "url": ""},
+            {"icon": "bi-linkedin",  "color": "#0A66C2", "label": "LinkedIn",  "url": ""}
+        ]
+    },
+    "hero": {
+        "slides": [
+            {
+                "id": "576c8ff28562",
+                "image": "media/slides/9f573126a79d.jpeg",
+                "cta_label": "venha ser UNIVAG",
+                "cta_url": "https://www.univag.com.br/processo-seletivo/11/matricula-de-graduado/",
+                "secondary_cta_label": "",
+                "secondary_cta_url": "",
+                "active": true,
+                "order": 2
+            },
+            {
+                "id": "70e6c097bb92",
+                "image": "media/slides/650e1e000fa9.jpeg",
+                "cta_label": "",
+                "cta_url": "",
+                "secondary_cta_label": "",
+                "secondary_cta_url": "",
+                "active": true,
+                "order": 1
+            }
+        ]
+    },
+    "why_univag": {
+        "title": "Por que ser Univag",
+        "cards": [
+            {
+                "title": "Prêmios e Selos",
+                "slug": "premios-e-selos",
+                "url": "https://www.univag.com.br/sobre-o-univag/28/premios-e-selos/",
+                "icon": "bi-award-fill"
+            },
+            {
+                "title": "Como Acessar o AVA",
+                "slug": "como-acessar-o-ava",
+                "url": "/ava-guide",
+                "icon": "bi-star-fill"
+            },
+            {
+                "title": "Manuais",
+                "slug": "manuais",
+                "url": "",
+                "icon": "bi-file-earmark-text-fill"
+            },
+            {
+                "title": "Campus (Estrutura)",
+                "slug": "campus",
+                "url": "https://www.univag.com.br/conheca-o-campus/",
+                "icon": "bi-house-fill"
+            }
+        ]
+    },
+    "courses": {
+        "title": "Cursos",
+        "items": [
+            {
+                "title": "Graduação",
+                "tags": [
+                    "Presencial",
+                    "Ao Vivo",
+                    "Digital"
+                ],
+                "url": "https://www.univag.com.br/cursos/1/graduacao/"
+            },
+            {
+                "title": "Pós-Graduação",
+                "tags": [
+                    "Especialização",
+                    "Mestrado",
+                    "MBA"
+                ],
+                "url": "#"
+            },
+            {
+                "title": "Extensão",
+                "tags": [
+                    "Curta duração"
+                ],
+                "url": "#"
+            },
+            {
+                "title": "UNIVAG Idiomas",
+                "tags": [
+                    "Inglês",
+                    "Português",
+                    "Espanhol",
+                    "Francês"
+                ],
+                "url": "#"
+            }
+        ]
+    },
+    "modalities": {
+        "title": "FORMATOS",
+        "items": [
+            {
+                "title": "Presencial",
+                "image": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=80",
+                "content": "Aulas práticas e teóricas com presença em campus.\r\nPode alterar título, link, texto e imagem no CMS.",
+                "cta_label": "Saiba mais",
+                "cta_url": "#"
+            },
+            {
+                "title": "Ao Vivo",
+                "image": "https://images.unsplash.com/photo-1584697964190-a1a0f0f0fcd4?auto=format&fit=crop&w=1200&q=80",
+                "content": "Aulas síncronas com interação em tempo real.\r\nPode trocar por qualquer modalidade nova.",
+                "cta_label": "Ver detalhes",
+                "cta_url": "#"
+            },
+            {
+                "title": "Digital",
+                "image": "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1200&q=80",
+                "content": "Conteúdo online com flexibilidade.\r\nEstrutura pronta para expansão.",
+                "cta_label": "Conhecer",
+                "cta_url": "#"
+            }
+        ]
+    },
+    "scholarships": {
+        "title": "BOLSAS E PARCELAMENTOS",
+        "items": [
+            {
+                "label": "NBB",
+                "url": "https://br.freepik.com/fotos/gatos"
+            },
+            {
+                "label": "UNIVAG",
+                "url": "https://br.freepik.com/fotos/gatos"
+            },
+            {
+                "label": "UNIVAG+",
+                "url": "#"
+            },
+            {
+                "label": "Convênio com Empresas",
+                "url": "#"
+            },
+            {
+                "label": "Orgulho de Ser Univag",
+                "url": "#"
+            },
+            {
+                "label": "FIES",
+                "url": "#"
+            }
+        ],
+        "cta_label": "",
+        "cta_url": "",
+        "cover_image": "",
+        "cover_shape": "retangulo"
+    },
+    "structure": {
+        "title": "Conheça nossa estrutura",
+        "cta_label": "Ver campus",
+        "cta_url": "/page?slug=campus"
+    },
+    "news": {
+        "title": "Acontece no Univag",
+        "featured": {
+            "title": "Hackamed 2025 conecta saúde, tecnologia e negócios",
+            "date": "2025-09-16",
+            "excerpt": "Bloco de destaque da home gerenciável pelo CMS.",
+            "image": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80",
+            "url": "#"
+        },
+        "items": [
+            {
+                "title": "Medicina UNIVAG abre inscrições com seleção pela nota do Enem",
+                "date": "2025-05-29",
+                "image": "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=800&q=80",
+                "url": "#"
+            },
+            {
+                "title": "UNIVAG consolida sua excelência educacional com destaque no Enade",
+                "date": "2025-04-22",
+                "image": "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=800&q=80",
+                "url": "#"
+            },
+            {
+                "title": "Estudantes ganham reforço gratuito com o Super Aulas ENEM",
+                "date": "2025-09-17",
+                "image": "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80",
+                "url": "#"
+            },
+            {
+                "title": "Mais de 2 mil jovens descobrem carreiras e oportunidades",
+                "date": "2025-08-28",
+                "image": "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
+                "url": "#"
+            }
+        ]
+    },
+    "pages": {
+        "premios-e-selos": {
+            "title": "Prêmios e Selos",
+            "intro": "Página interna em PHP, editável pelo CMS.",
+            "blocks": [
+                {
+                    "title": "Reconhecimento acadêmico",
+                    "content": "Cadastre selos, certificados, imagens e descrições."
+                }
+            ]
+        },
+        "notas-e-posicionamento": {
+            "title": "Notas e Posicionamento",
+            "intro": "Rankings, avaliações, notas MEC e destaques.",
+            "blocks": [
+                {
+                    "title": "Nota máxima",
+                    "content": "Inclua dados, gráficos simples e links externos."
+                }
+            ]
+        },
+        "manuais": {
+            "title": "Manuais e Tutoriais",
+            "intro": "Selecione a categoria de manuais abaixo",
+            "hero_image": "",
+            "hero_logo": "",
+            "category_buttons": [
+                {
+                    "key": "aluno",
+                    "label": "Manual do Aluno"
+                },
+                {
+                    "key": "professor",
+                    "label": "Manual do Professor"
+                }
+            ],
+            "categories": {
+                "aluno": {
+                    "title": "Manual do Aluno",
+                    "manuals_title": "Manual do Aluno",
+                    "videos_title": "Videos Tutoriais",
+                    "manuals": [
+                        {
+                            "title": "Tutorial do Aluno Cursos Digitais",
+                            "description": "Guia completo para alunos de cursos digitais.",
+                            "image": "",
+                            "media_type": "pdf",
+                            "pdf_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                            "video_url": ""
+                        },
+                        {
+                            "title": "Manual do Aluno Digital",
+                            "description": "Manual completo para navegacao no AVA.",
+                            "image": "",
+                            "media_type": "pdf",
+                            "pdf_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                            "video_url": ""
+                        },
+                        {
+                            "title": "Manual do Aluno Ao Vivo",
+                            "description": "Como participar de aulas ao vivo.",
+                            "image": "",
+                            "media_type": "pdf",
+                            "pdf_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                            "video_url": ""
+                        }
+                    ],
+                    "videos": [
+                        {
+                            "title": "Seja Bem-vindo UNIVAG",
+                            "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                        },
+                        {
+                            "title": "Como acessar o AVA",
+                            "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                        },
+                        {
+                            "title": "Tutorial de Navegacao",
+                            "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                        }
+                    ]
+                },
+                "professor": {
+                    "title": "Manual do Professor",
+                    "manuals_title": "Manual do Professor",
+                    "videos_title": "Videos Tutoriais",
+                    "manuals": [
+                        {
+                            "title": "Manual do Professor Digital",
+                            "description": "Guia para professores da plataforma EAD.",
+                            "image": "",
+                            "media_type": "pdf",
+                            "pdf_url": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf",
+                            "video_url": ""
+                        }
+                    ],
+                    "videos": [
+                        {
+                            "title": "Como lancar atividades",
+                            "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                        }
+                    ]
+                }
+            }
+        },
+        "campus": {
+            "title": "Campus e Estrutura",
+            "intro": "Galeria, descrições e blocos de estrutura.",
+            "blocks": [
+                {
+                    "title": "Laboratórios",
+                    "content": "Adicione destaques dos ambientes."
+                },
+                {
+                    "title": "Biblioteca",
+                    "content": "Mantenha horários, acervo e serviços atualizados."
+                }
+            ]
+        },
+        "ead-supera-ensino-presencial-em-novos-ingressantes-pela-primeira-vez": {
+            "title": "EAD supera ensino presencial em novos ingressantes pela primeira vez",
+            "show_nav": true,
+            "show_footer": true,
+            "bg_color": "#ffffff",
+            "content_html": "<h1 style=\"text-align: center;\"><strong>EAD supera ensino presencial em novos ingressantes pela primeira vez</strong></h1>\r\n<p>&nbsp;</p>\r\n<p><img style=\"display: block; margin-left: auto; margin-right: auto;\" title=\"CAPAS_SITE_UCB_ESTUDANTE EAD.webp\" src=\"../media/pages/images/3f278c6890f74f04.webp\" alt=\"\" width=\"1728\" height=\"716\"></p>\r\n<p>&nbsp;</p>\r\n<h2>Dados in&eacute;ditos do&nbsp;<strong class=\"Yjhzub\" data-sfc-root=\"c\" data-sfc-cb=\"\" data-complete=\"true\">Mapa do Ensino Superior 2026</strong> revelam que o n&uacute;mero de alunos que iniciaram gradua&ccedil;&otilde;es a dist&acirc;ncia superou as matr&iacute;culas presenciais no &uacute;ltimo ciclo. A &aacute;rea de Tecnologia da Informa&ccedil;&atilde;o lidera a procura, impulsionada pela flexibilidade e pela alta demanda do mercado por profissionais de TI.</h2>\r\n<p>&nbsp;</p>\r\n<h3>Dados in&eacute;ditos do&nbsp;<span class=\"Yjhzub\">Mapa do Ensino Superior 2026</span> revelam que o n&uacute;mero de alunos que iniciaram gradua&ccedil;&otilde;es a dist&acirc;ncia superou as matr&iacute;culas presenciais no &uacute;ltimo ciclo. A &aacute;rea de Tecnologia da Informa&ccedil;&atilde;o lidera a procura, impulsionada pela flexibilidade e pela alta demanda do mercado por profissionais de TI.</h3>\r\n<p>&nbsp;</p>\r\n<p><img style=\"float: left;\" title=\"foto-adobe-stock-educa-mais-brasil-9.jpg\" src=\"../media/pages/images/3d5177154f2b7d3d.jpg\" alt=\"\" width=\"329\" height=\"220\"></p>\r\n<h4 style=\"padding-left: 360px;\"><strong>Dados in&eacute;ditos do <strong class=\"Yjhzub\" data-sfc-root=\"c\" data-sfc-cb=\"\" data-complete=\"true\">Mapa do Ensino Superior 2026</strong> revelam que o n&uacute;mero de alunos que iniciaram gradua&ccedil;&otilde;es a dist&acirc;ncia superou as matr&iacute;culas presenciais no &uacute;ltimo ciclo. A &aacute;rea de Tecnologia da Informa&ccedil;&atilde;o lidera a procura, impulsionada pela flexibilidade e pela alta demanda do mercado por profissionais de TI.</strong></h4>\r\n<p>&nbsp;</p>\r\n<p>&nbsp;</p>\r\n<p>&nbsp;</p>\r\n<p>&nbsp;</p>\r\n<p><strong>Dados in&eacute;ditos do&nbsp;<strong class=\"Yjhzub\" data-sfc-root=\"c\" data-sfc-cb=\"\" data-complete=\"true\">Mapa do Ensino Superior 2026</strong> revelam que o n&uacute;mero de alunos que iniciaram gradua&ccedil;&otilde;es a dist&acirc;ncia superou as matr&iacute;culas presenciais no &uacute;ltimo ciclo. A &aacute;rea de Tecnologia da Informa&ccedil;&atilde;o lidera a procura, impulsionada pela flexibilidade e pela alta demanda do mercado por profissionais de TI.</strong></p>\r\n<p>&nbsp;</p>\r\n<p><strong><img title=\"images (4).jpg\" src=\"../media/pages/images/9f9a880b0d1f5a44.jpg\" alt=\"\" width=\"313\" height=\"195\"></strong></p>\r\n<p>&nbsp;</p>\r\n<p>&nbsp;</p>",
+            "intro": "",
+            "blocks": []
+        }
+    },
+    "ava_guide": {
+        "enabled": true,
+        "title": "Como Acessar o AVA",
+        "subtitle": "Siga os passos abaixo e comece sua jornada acadêmica com o pé direito.",
+        "steps": [
+            {
+                "icon": "bi-camera-fill",
+                "title": "Acesse o AVA",
+                "description": "Acesse seu e-mail institucional e siga as instruções de ativação enviadas pela secretaria.",
+                "cta_label": "",
+                "cta_url": ""
+            },
+            {
+                "icon": "laptop-fill",
+                "title": "Acesse o AVA",
+                "description": "Entre na plataforma AVA com seu login e senha e explore seus cursos e materiais.",
+                "cta_label": "Acessar AVA",
+                "cta_url": "https://avaunivag.univagead.com.br/login/index.php"
+            },
+            {
+                "icon": "calendar3",
+                "title": "Conheça o Calendário",
+                "description": "Confira as datas de provas, trabalhos e eventos importantes do seu semestre.",
+                "cta_label": "Ver Calendário",
+                "cta_url": "/calendar"
+            },
+            {
+                "icon": "headset",
+                "title": "Fale com seu Tutor",
+                "description": "Tire suas dúvidas com o tutor disponível no AVA ou pelo nosso atendimento.",
+                "cta_label": "Fale Conosco",
+                "cta_url": "/contact"
+            }
+        ]
+    }
+}

@@ -1,58 +1,136 @@
 services:
-  web:
+  app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: univag_cms_web
-    ports:
-      - "8080:80"
+    container_name: univag_app
+    restart: unless-stopped
+    env_file: .env
     volumes:
-      - ./:/var/www/html/
-    environment:
-      - DB_HOST=mysql
-      - DB_NAME=univag_cms
-      - DB_USER=root
-      - DB_PASS=univag123
+      - ./:/var/www/html
     depends_on:
       mysql:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - univag_network
 
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: univag_nginx
+    restart: unless-stopped
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./:/var/www/html:ro
+    depends_on:
+      - app
+    networks:
+      - univag_network
+      - traefik_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_proxy"
+      - "traefik.http.routers.site_novo.rule=Host(`${DOMAIN:-teste.univagead.com.br}`)"
+      - "traefik.http.routers.site_novo.entrypoints=websecure"
+      - "traefik.http.routers.site_novo.tls=true"
+      - "traefik.http.routers.site_novo.tls.certresolver=site_resolver"
+      - "traefik.http.routers.site_novo.middlewares=site-novo-https-redirect"
+      - "traefik.http.services.site_novo.loadbalancer.server.port=80"
+      - "traefik.http.middlewares.site-novo-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.site-novo-https-redirect.redirectscheme.permanent=true"
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: univag_queue
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
+    env_file: .env
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - app
+    networks:
+      - univag_network
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: univag_scheduler
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    env_file: .env
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - app
+    networks:
+      - univag_network
+
   mysql:
-    image: mysql:8.0
-    container_name: univag_cms_mysql
+    image: mysql:8.4
+    container_name: univag_mysql
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: univag123
-      MYSQL_DATABASE: univag_cms
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-change_me}
+      MYSQL_DATABASE: ${DB_DATABASE:-univag}
+      MYSQL_USER: ${DB_USERNAME:-univag}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change_me}
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-    ports:
-      - "3306:3306"
     networks:
       - univag_network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      timeout: 20s
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-change_me}"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    container_name: univag_redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - univag_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
       retries: 10
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
-    container_name: univag_cms_phpmyadmin
-    ports:
-      - "8081:80"
+    container_name: univag_phpmyadmin
+    restart: unless-stopped
     environment:
       - PMA_HOST=mysql
       - PMA_USER=root
-      - PMA_PASSWORD=univag123
+      - PMA_PASSWORD=${DB_PASSWORD:-change_me}
     depends_on:
       - mysql
     networks:
       - univag_network
+      - traefik_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_proxy"
+      - "traefik.http.routers.univag_pma.rule=Host(`${PMA_DOMAIN:-pma-teste.univagead.com.br}`)"
+      - "traefik.http.routers.univag_pma.entrypoints=websecure"
+      - "traefik.http.routers.univag_pma.tls=true"
+      - "traefik.http.routers.univag_pma.tls.certresolver=site_resolver"
+      - "traefik.http.services.univag_pma.loadbalancer.server.port=80"
 
 volumes:
   mysql_data:
+  redis_data:
 
 networks:
   univag_network:
+  traefik_proxy:
+    external: true

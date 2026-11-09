@@ -1,0 +1,14 @@
+# ── Bloqueia arquivos sensíveis ───────────────────────────────────────────────
+<FilesMatch "^(\.env.*|\.git.*|composer\.(json|lock)|package(-lock)?\.json|docker-compose.*|Dockerfile.*|init\.sql|.*\.md)$">
+    Require all denied
+</FilesMatch>
+
+# ── PHP upload limits ────────────────────────────────────────────────────────
+# Aumenta limites para upload de PDFs e imagens no CMS
+php_value upload_max_filesize 64M
+php_value post_max_size       72M
+php_value memory_limit        128M
+php_value max_execution_time  120
+
+# ── Rewrite (caso não exista ainda) ──────────────────────────────────────────
+Options -Indexes

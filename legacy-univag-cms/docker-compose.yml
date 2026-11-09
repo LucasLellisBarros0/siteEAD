@@ -1,0 +1,85 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: univag_cms_web
+    restart: unless-stopped
+    volumes:
+      - ./:/var/www/html/
+      - cms_data:/var/www/html/data
+      - cms_media:/var/www/html/media
+    environment:
+      - DB_HOST=mysql
+      - DB_NAME=${DB_NAME:-univag_cms}
+      - DB_USER=${DB_USER:-root}
+      - DB_PASS=${DB_PASS:-univag123}
+      - PHP_SESSION_SAVE_PATH=/var/www/html/data/sessions
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - univag_network
+      - traefik_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_proxy"
+      - "traefik.http.routers.site_novo.rule=Host(`${DOMAIN:-teste.univagead.com.br}`)"
+      - "traefik.http.routers.site_novo.entrypoints=websecure"
+      - "traefik.http.routers.site_novo.tls=true"
+      - "traefik.http.routers.site_novo.tls.certresolver=site_resolver"
+      - "traefik.http.routers.site_novo.middlewares=site-novo-https-redirect"
+      - "traefik.http.services.site_novo.loadbalancer.server.port=80"
+      - "traefik.http.middlewares.site-novo-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.site-novo-https-redirect.redirectscheme.permanent=true"
+
+  mysql:
+    image: mysql:8.0
+    container_name: univag_cms_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-univag123}
+      MYSQL_DATABASE: ${DB_NAME:-univag_cms}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - univag_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASS:-univag123}"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: univag_cms_phpmyadmin
+    restart: unless-stopped
+    environment:
+      - PMA_HOST=mysql
+      - PMA_USER=root
+      - PMA_PASSWORD=${DB_PASS:-univag123}
+    depends_on:
+      - mysql
+    networks:
+      - univag_network
+      - traefik_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_proxy"
+      - "traefik.http.routers.univag_pma.rule=Host(`${PMA_DOMAIN:-pma-teste.univagead.com.br}`)"
+      - "traefik.http.routers.univag_pma.entrypoints=websecure"
+      - "traefik.http.routers.univag_pma.tls=true"
+      - "traefik.http.routers.univag_pma.tls.certresolver=site_resolver"
+      - "traefik.http.services.univag_pma.loadbalancer.server.port=80"
+
+volumes:
+  mysql_data:
+  cms_data:
+  cms_media:
+
+networks:
+  univag_network:
+  traefik_proxy:
+    external: true
