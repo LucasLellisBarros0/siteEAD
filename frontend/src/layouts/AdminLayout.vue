@@ -55,6 +55,9 @@ function logout() {
       <RouterLink to="/admin/manual-videos">Vídeos dos manuais</RouterLink>
       <RouterLink to="/admin/manual-categories">Categorias de manuais</RouterLink>
       <RouterLink to="/admin/nivelamento">Nivelamento</RouterLink>
+      <h6>Zoom</h6>
+      <RouterLink to="/admin/zoom" exact-active-class="router-link-active">Reuniões</RouterLink>
+      <RouterLink to="/admin/zoom/bulk">Criar em lote</RouterLink>
       <h6>Conta</h6>
       <RouterLink to="/admin/profile">Meu perfil</RouterLink>
       <template v-if="auth.isAdmin">

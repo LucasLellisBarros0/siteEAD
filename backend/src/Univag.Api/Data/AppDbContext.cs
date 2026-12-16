@@ -21,6 +21,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Faq> Faqs => Set<Faq>();
     public DbSet<Nivelamento> Nivelamentos => Set<Nivelamento>();
     public DbSet<Tutor> Tutors => Set<Tutor>();
+    public DbSet<Meeting> Meetings => Set<Meeting>();
+    public DbSet<AlternativeHost> AlternativeHosts => Set<AlternativeHost>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -40,6 +42,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Faq>().ToTable("faqs");
         b.Entity<Nivelamento>().ToTable("nivelamento");
         b.Entity<Tutor>().ToTable("tutors");
+        b.Entity<Meeting>(e =>
+        {
+            e.ToTable("meetings");
+            e.HasIndex(m => m.ZoomMeetingId).IsUnique();
+            e.HasMany(m => m.AlternativeHosts).WithOne().HasForeignKey(a => a.MeetingId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<AlternativeHost>().ToTable("alternative_hosts");
         b.Entity<AuditLog>().ToTable("audit_log");
 
         b.Entity<ManualCategory>(e =>

@@ -22,6 +22,9 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddScoped<SiteContentService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AuditService>();
+builder.Services.AddHttpClient<ZoomClient>();
+builder.Services.AddSingleton<BulkMeetingService>();
+builder.Services.AddSingleton<BackfillService>();
 builder.Services.AddSingleton<FileStore>();
 builder.Services.AddSingleton<IContactMailer, SmtpContactMailer>();
 

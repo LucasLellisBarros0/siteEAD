@@ -232,3 +232,28 @@ public class AuditLog
     public string? Context { get; set; }   // JSON
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
+public class Meeting
+{
+    public long Id { get; set; }
+    public string ZoomMeetingId { get; set; } = "";
+    public string HostEmail { get; set; } = "";
+    public string Topic { get; set; } = "";
+    public string? Curso { get; set; }
+    public string? Professor { get; set; }
+    public bool Recurring { get; set; }
+    public string? JoinUrl { get; set; }
+    public string? StartUrl { get; set; }
+    public DateTime ScheduledAt { get; set; }
+    public DateTime? CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
+    public List<AlternativeHost> AlternativeHosts { get; set; } = new();
+}
+
+public class AlternativeHost
+{
+    public long Id { get; set; }
+    public long MeetingId { get; set; }
+    public string Email { get; set; } = "";
+    public DateTime? CreatedAt { get; set; }
+}
