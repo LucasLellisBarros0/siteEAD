@@ -23,13 +23,14 @@ export function useTitle(title: string | Ref<string | undefined>) {
   })
 }
 
-/** Carrega um recurso da API ao montar; expõe data/erro/carregando. */
+/** Carrega um recurso da API ao montar; expõe data/erro/carregando e reload(). */
 export function useResource<T>(loader: () => Promise<T>) {
   const data = ref<T | null>(null) as Ref<T | null>
   const error = ref<number | null>(null)
   const loading = ref(true)
-  onMounted(async () => {
-    try { data.value = await loader() } catch (e) { error.value = (e as { status?: number }).status ?? 500 } finally { loading.value = false }
-  })
-  return { data, error, loading }
+  async function reload() {
+    try { data.value = await loader(); error.value = null } catch (e) { error.value = (e as { status?: number }).status ?? 500 } finally { loading.value = false }
+  }
+  onMounted(reload)
+  return { data, error, loading, reload }
 }

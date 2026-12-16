@@ -1,4 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { setUnauthorizedHandler } from '@/api/client'
+import { useAuthStore } from '@/stores/auth'
+
+const crud = (path: string, resource: string) => ({ path, component: () => import('@/views/admin/CrudView.vue'), meta: { resource } })
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -18,6 +22,36 @@ export const router = createRouter({
     },
     { path: '/page/:slug([a-z0-9-]+)', component: () => import('@/views/PageView.vue') },
     { path: '/noticias/:id(\\d+)', component: () => import('@/views/NewsView.vue') },
+    { path: '/admin/login', component: () => import('@/views/admin/LoginView.vue'), meta: { admin: true } },
+    {
+      path: '/admin',
+      component: () => import('@/layouts/AdminLayout.vue'),
+      meta: { admin: true, auth: true },
+      children: [
+        { path: '', component: () => import('@/views/admin/DashboardView.vue') },
+        { path: 'site-content', component: () => import('@/views/admin/SiteContentView.vue') },
+        { path: 'banners', component: () => import('@/views/admin/BannersView.vue') },
+        { path: 'pages', component: () => import('@/views/admin/PagesView.vue') },
+        { path: 'sobre', component: () => import('@/views/admin/SobreView.vue') },
+        { path: 'ava-guide', component: () => import('@/views/admin/AvaGuideView.vue') },
+        { path: 'profile', component: () => import('@/views/admin/ProfileView.vue') },
+        { path: 'custom-code', component: () => import('@/views/admin/CustomCodeView.vue'), meta: { adminOnly: true } },
+        { path: 'logs', component: () => import('@/views/admin/LogsView.vue'), meta: { adminOnly: true } },
+        crud('modalities', 'modalities'),
+        crud('news', 'news'),
+        crud('contact-cards', 'contact-cards'),
+        crud('tutors', 'tutors'),
+        crud('nivelamento', 'nivelamento'),
+        crud('faqs', 'faqs'),
+        crud('faq-categories', 'faq-categories'),
+        crud('calendar-events', 'calendar-events'),
+        crud('calendar-categories', 'calendar-categories'),
+        crud('manuals', 'manuals'),
+        crud('manual-videos', 'manual-videos'),
+        crud('manual-categories', 'manual-categories'),
+        { ...crud('users', 'users'), meta: { resource: 'users', adminOnly: true } },
+      ],
+    },
     { path: '/:pathMatch(.*)*', component: () => import('@/views/NotFoundView.vue') },
   ],
   scrollBehavior(to, _from, saved) {
@@ -25,4 +59,19 @@ export const router = createRouter({
     if (to.hash) return { el: to.hash, behavior: 'smooth', top: 0 }
     return { top: 0 }
   },
+})
+
+// /admin exige sessão; telas marcadas adminOnly exigem papel admin.
+router.beforeEach(async (to) => {
+  if (!to.matched.some((r) => r.meta.auth)) return true
+  const auth = useAuthStore()
+  if (!(await auth.restore())) return { path: '/admin/login', query: { redirect: to.fullPath } }
+  if (to.matched.some((r) => r.meta.adminOnly) && !auth.isAdmin) return '/admin'
+  return true
+})
+
+// Sessão expirada ou usuário desativado: volta ao login.
+setUnauthorizedHandler(() => {
+  useAuthStore().logout()
+  router.replace({ path: '/admin/login', query: { redirect: router.currentRoute.value.fullPath } })
 })

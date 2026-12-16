@@ -24,7 +24,7 @@ public class DashboardController(AppDbContext db, SiteContentService content) : 
             new { key = "pages", label = "Páginas internas", value = pages, route = "/admin/pages" },
             new { key = "manuals", label = "Manuais", value = await db.Manuals.CountAsync(), route = "/admin/manuals" },
             new { key = "modalities", label = "Modalidades", value = await db.Modalities.CountAsync(), route = "/admin/modalities" },
-            new { key = "faqs", label = "FAQs", value = await db.Faqs.CountAsync(), route = "/admin/faq" },
+            new { key = "faqs", label = "FAQs", value = await db.Faqs.CountAsync(), route = "/admin/faqs" },
         };
         if (User.IsInRole("admin")) cards.Add(new { key = "users", label = "Usuários", value = await db.Users.CountAsync(), route = "/admin/users" });
         return Ok(new { cards });

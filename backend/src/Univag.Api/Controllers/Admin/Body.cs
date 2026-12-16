@@ -13,7 +13,13 @@ public readonly struct Body(JsonElement e)
 
     public JsonElement? Raw(string name) => TryGet(name, out var v) ? v : null;
     public bool Has(string name) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out _);
-    public string? Str(string name) => TryGet(name, out var v) ? (v.ValueKind == JsonValueKind.String ? v.GetString() : v.ToString()) : null;
+    // Corpo com UTF-8 inválido faz GetString() lançar; trata como campo ausente (a validação responde 422).
+    public string? Str(string name)
+    {
+        if (!TryGet(name, out var v)) return null;
+        try { return v.ValueKind == JsonValueKind.String ? v.GetString() : v.ToString(); }
+        catch (InvalidOperationException) { return null; }
+    }
     public bool Bool(string name, bool fallback = false) => TryGet(name, out var v) ? v.ValueKind switch
     {
         JsonValueKind.True => true, JsonValueKind.False => false,

@@ -73,7 +73,14 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment() && app.Configuration.GetConnectionString("Default")!.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase))
 {
     using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
+    var devDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    devDb.Database.EnsureCreated();
+    // Só em desenvolvimento com SQLite: cria um admin inicial a partir de DevSeed:* (appsettings.Development.json).
+    if (app.Configuration["DevSeed:AdminUser"] is { Length: > 0 } seedUser && app.Configuration["DevSeed:AdminPassword"] is { Length: > 0 } seedPass && !devDb.Users.Any())
+    {
+        devDb.Users.Add(new User { Username = seedUser, Name = seedUser, Email = $"{seedUser}@localhost", Role = "admin", Password = BCrypt.Net.BCrypt.HashPassword(seedPass, 11), CreatedAt = DateTime.UtcNow });
+        devDb.SaveChanges();
+    }
 }
 
 app.UseCors();
