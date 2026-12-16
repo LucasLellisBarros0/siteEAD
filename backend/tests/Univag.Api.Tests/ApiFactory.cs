@@ -28,7 +28,7 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={_db}");
         builder.UseSetting("Storage:Root", StorageDir);
         builder.UseSetting("RateLimit:Login", "100000");
-        builder.UseSetting("DevSeed:AdminUser", "");
+        builder.UseSetting("Seed:AdminUser", "");
         builder.UseSetting("Jwt:Key", "test-key-test-key-test-key-test-key-1234");
         builder.UseSetting("Jwt:Issuer", "univag-ead");
         builder.UseSetting("Jwt:Audience", "univag-ead-admin");

@@ -89,13 +89,13 @@ public partial class ProfileController(AppDbContext db, FileStore files, AuditSe
         var errors = new Dictionary<string, string>();
         var current = b.Str("currentPassword") ?? "";
         var next = b.Str("password") ?? "";
-        if (!BCrypt.Net.BCrypt.Verify(current, u.Password.Replace("$2y$", "$2a$"))) errors["currentPassword"] = "A senha atual está incorreta.";
+        if (!Passwords.Verify(current, u.Password)) errors["currentPassword"] = "A senha atual está incorreta.";
         if (next.Length < 8) errors["password"] = "A nova senha deve ter ao menos 8 caracteres.";
         else if (next == current) errors["password"] = "A nova senha precisa ser diferente da atual.";
         else if (next != (b.Str("passwordConfirmation") ?? "")) errors["password"] = "A confirmação de senha não confere.";
         if (errors.Count > 0) return UnprocessableEntity(new { errors });
 
-        u.Password = BCrypt.Net.BCrypt.HashPassword(next, 12); u.UpdatedAt = DateTime.UtcNow;
+        u.Password = Passwords.Hash(next); u.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         await audit.LogAsync("password_changed", "Usuário trocou a própria senha", "warning");
         return NoContent();

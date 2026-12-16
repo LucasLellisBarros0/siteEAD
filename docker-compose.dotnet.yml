@@ -1,0 +1,99 @@
+# Nova stack (.NET + Vue). Roda ao lado do Laravel: projeto, containers e volumes têm nomes próprios.
+#   cp .env.dotnet.example .env.dotnet
+#   docker compose -f docker-compose.dotnet.yml --env-file .env.dotnet up -d --build
+name: univageadnet
+
+services:
+  api:
+    build:
+      context: ./backend
+    container_name: univagenet_api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Server=${DB_HOST:-mysql};Port=3306;Database=${DB_DATABASE:-univag};User=${DB_USERNAME:-univag};Password=${DB_PASSWORD:?defina DB_PASSWORD}"
+      Jwt__Key: ${JWT_KEY:?defina JWT_KEY com 32+ caracteres}
+      Storage__Root: /data/storage
+      Database__AutoCreate: ${DB_AUTOCREATE:-false}
+      Seed__AdminUser: ${SEED_ADMIN_USER:-}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+      Proxy__TrustForwardedHeaders: "true"
+      Cors__Origins__0: https://${DOMAIN:-localhost}
+      Mail__Host: ${MAIL_HOST:-localhost}
+      Mail__Port: ${MAIL_PORT:-587}
+      Mail__Scheme: ${MAIL_SCHEME:-}
+      Mail__Username: ${MAIL_USERNAME:-}
+      Mail__Password: ${MAIL_PASSWORD:-}
+      Mail__FromAddress: ${MAIL_FROM_ADDRESS:-ead@univag.edu.br}
+      Mail__FromName: ${MAIL_FROM_NAME:-UNIVAG EAD}
+      Mail__ContactTo: ${MAIL_CONTACT_TO:-}
+      Zoom__AccountId: ${ZOOM_ACCOUNT_ID:-}
+      Zoom__ClientId: ${ZOOM_CLIENT_ID:-}
+      Zoom__ClientSecret: ${ZOOM_CLIENT_SECRET:-}
+      Zoom__HostsFile: /data/zoom/hosts_backfill.txt
+    volumes:
+      # Para reaproveitar os uploads do Laravel, aponte STORAGE_DIR para o storage/app/public dele.
+      - ${STORAGE_DIR:-uploads}:/data/storage
+      - zoom_data:/data/zoom
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - net_internal
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+    container_name: univagenet_web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8081}:80"
+    networks:
+      - net_internal
+      - traefik_proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik_proxy"
+      - "traefik.http.routers.site_net.rule=Host(`${DOMAIN:-localhost}`)"
+      - "traefik.http.routers.site_net.entrypoints=websecure"
+      - "traefik.http.routers.site_net.tls=true"
+      - "traefik.http.routers.site_net.tls.certresolver=site_resolver"
+      - "traefik.http.services.site_net.loadbalancer.server.port=80"
+
+  mysql:
+    image: mysql:8.4
+    container_name: univagenet_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE:-univag}
+      MYSQL_USER: ${DB_USERNAME:-univag}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - net_internal
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  mysql_data:
+  uploads:
+  zoom_data:
+
+networks:
+  net_internal:
+  traefik_proxy:
+    external: true

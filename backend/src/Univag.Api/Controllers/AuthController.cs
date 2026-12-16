@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Univag.Api.Data;
+using Univag.Api.Services;
 
 namespace Univag.Api.Controllers;
 
@@ -22,10 +23,12 @@ public class AuthController(AppDbContext db, IConfiguration config) : Controller
     {
         if (string.IsNullOrWhiteSpace(r.Username) || string.IsNullOrEmpty(r.Password)) return Unauthorized(new { error = "Usuário ou senha inválidos." });
 
-        var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Username == r.Username && u.Active);
-        // Hashes do Laravel usam o prefixo $2y$, que o BCrypt.Net lê normalmente como $2a$/$2b$.
-        var ok = user is not null && BCrypt.Net.BCrypt.Verify(r.Password, user.Password.Replace("$2y$", "$2a$"));
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Username == r.Username && u.Active);
+        // Aceita os hashes do Laravel (Argon2id e bcrypt $2y$).
+        var ok = user is not null && Passwords.Verify(r.Password, user.Password);
         if (!ok) return Unauthorized(new { error = "Usuário ou senha inválidos." });
+        // Como o rehash_on_login do Laravel: hash fora do padrão atual é regravado.
+        if (Passwords.NeedsRehash(user!.Password)) { user.Password = Passwords.Hash(r.Password); await db.SaveChangesAsync(); }
 
         return Ok(new { token = IssueToken(user!), user = Dto(user!) });
     }

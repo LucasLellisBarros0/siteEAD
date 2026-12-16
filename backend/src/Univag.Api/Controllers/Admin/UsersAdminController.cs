@@ -64,7 +64,7 @@ public class UsersAdminController(AppDbContext db, AuditService audit) : Control
         user.Role = role;
         user.Active = active;
         user.UpdatedAt = DateTime.UtcNow;
-        if (password.Length > 0) user.Password = BCrypt.Net.BCrypt.HashPassword(password, 12);
+        if (password.Length > 0) user.Password = Passwords.Hash(password);
         if (creating) db.Users.Add(user);
         await db.SaveChangesAsync();
 

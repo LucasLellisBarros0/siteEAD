@@ -73,17 +73,28 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
 var app = builder.Build();
 
 // Só em desenvolvimento com SQLite: cria o schema sozinho (em produção o schema é o do MySQL já existente).
-if (app.Environment.IsDevelopment() && app.Configuration.GetConnectionString("Default")!.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase))
+// Schema pelo modelo do EF: automático no SQLite de desenvolvimento e, em instalação nova, com Database:AutoCreate=true.
+// Num banco que o Laravel já migrou as tabelas existem e nada é alterado.
+var devSqlite = app.Environment.IsDevelopment() && app.Configuration.GetConnectionString("Default")!.StartsWith("Data Source=", StringComparison.OrdinalIgnoreCase);
+if (devSqlite || app.Configuration.GetValue<bool>("Database:AutoCreate"))
 {
     using var scope = app.Services.CreateScope();
-    var devDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    devDb.Database.EnsureCreated();
-    // Só em desenvolvimento com SQLite: cria um admin inicial a partir de DevSeed:* (appsettings.Development.json).
-    if (app.Configuration["DevSeed:AdminUser"] is { Length: > 0 } seedUser && app.Configuration["DevSeed:AdminPassword"] is { Length: > 0 } seedPass && !devDb.Users.Any())
+    var boot = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    boot.Database.EnsureCreated();
+    // Primeiro admin: só se ainda não houver nenhum usuário (Seed:AdminUser / Seed:AdminPassword).
+    if (app.Configuration["Seed:AdminUser"] is { Length: > 0 } seedUser && app.Configuration["Seed:AdminPassword"] is { Length: > 0 } seedPass && !boot.Users.Any())
     {
-        devDb.Users.Add(new User { Username = seedUser, Name = seedUser, Email = $"{seedUser}@localhost", Role = "admin", Password = BCrypt.Net.BCrypt.HashPassword(seedPass, 11), CreatedAt = DateTime.UtcNow });
-        devDb.SaveChanges();
+        boot.Users.Add(new User { Username = seedUser, Name = seedUser, Email = $"{seedUser}@localhost", Role = "admin", Password = Passwords.Hash(seedPass), CreatedAt = DateTime.UtcNow });
+        boot.SaveChanges();
     }
+}
+
+// Atrás de nginx/Traefik o IP real vem em X-Forwarded-For (senão o rate limit trata todo mundo como um IP só).
+if (app.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders"))
+{
+    var fwd = new ForwardedHeadersOptions { ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto };
+    fwd.KnownNetworks.Clear(); fwd.KnownProxies.Clear();   // o proxy é o próprio container vizinho; a API não fica exposta fora da rede interna
+    app.UseForwardedHeaders(fwd);
 }
 
 app.UseCors();

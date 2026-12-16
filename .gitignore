@@ -38,3 +38,6 @@ Thumbs.db
 /C*/
 /legacy-univag-cms/.env.legacy
 /legacy-univag-cms/data/users.php
+
+# Stack .NET + Vue
+.env.dotnet
