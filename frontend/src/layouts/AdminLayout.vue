@@ -64,6 +64,7 @@ function logout() {
         <RouterLink to="/admin/users">Usuários</RouterLink>
         <RouterLink to="/admin/custom-code">Código personalizado</RouterLink>
         <RouterLink to="/admin/logs">Logs</RouterLink>
+        <RouterLink to="/admin/backup">Backup</RouterLink>
       </template>
     </nav>
     <div class="adm-main">

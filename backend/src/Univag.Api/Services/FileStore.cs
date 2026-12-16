@@ -11,7 +11,7 @@ public class FileStore(IConfiguration config, IWebHostEnvironment env)
     public static readonly string[] Folders =
         ["modalities", "news", "contact-cards", "tutors", "nivelamento", "manuals", "site-content", "site-images", "slides", "avatars", "media/pages/images", "media/pages/docs"];
 
-    private string Root => config["Storage:Root"] is { Length: > 0 } r ? r : Path.Combine(env.ContentRootPath, "storage");
+    public string Root => config["Storage:Root"] is { Length: > 0 } r ? r : Path.Combine(env.ContentRootPath, "storage");
 
     public async Task<(StoredFile? File, string? Error)> SaveAsync(IFormFile file, string folder, bool pdfOnly = false, bool allowPdf = false, int maxKb = 5120)
     {

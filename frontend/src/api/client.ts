@@ -55,6 +55,23 @@ export const post = json('POST')
 export const put = json('PUT')
 export const del = <T = void>(path: string) => api<T>(path, { method: 'DELETE' })
 
+/** Baixa um arquivo que exige o token (um link simples não enviaria o cabeçalho Authorization). */
+export async function download(path: string, fallbackName: string) {
+  const token = tokenStore.get()
+  const res = await fetch(path, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  if (!res.ok) {
+    if (res.status === 401 && token) onUnauthorized()
+    throw new ApiError(res.status)
+  }
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? fallbackName
+  const url = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export interface UploadResult {
   path: string
   filename: string

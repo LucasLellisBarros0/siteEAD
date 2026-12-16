@@ -40,6 +40,7 @@ export const router = createRouter({
         { path: 'zoom/bulk', component: () => import('@/views/admin/ZoomBulkView.vue') },
         { path: 'profile', component: () => import('@/views/admin/ProfileView.vue') },
         { path: 'custom-code', component: () => import('@/views/admin/CustomCodeView.vue'), meta: { adminOnly: true } },
+        { path: 'backup', component: () => import('@/views/admin/BackupView.vue'), meta: { adminOnly: true } },
         { path: 'logs', component: () => import('@/views/admin/LogsView.vue'), meta: { adminOnly: true } },
         crud('modalities', 'modalities'),
         crud('news', 'news'),
