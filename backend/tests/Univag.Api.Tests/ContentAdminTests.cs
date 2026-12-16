@@ -85,4 +85,68 @@ public class ContentAdminTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.OK, cfg.StatusCode);
         Assert.Equal("Manuais", (await Json(await _admin.GetAsync("/api/admin/manual-page"))).GetProperty("title").GetString());
     }
+
+    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0, 0, 0];
+
+    private async Task<string> Upload(string folder)
+    {
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(Png), "file", "a.png" }, { new StringContent(folder), "folder" } };
+        return (await Json(await _admin.PostAsync("/api/admin/uploads", form))).GetProperty("path").GetString()!;
+    }
+
+    [Fact]
+    public async Task Pages_slugify_rename_and_conflict()
+    {
+        var r = await Json(await _admin.PutAsJsonAsync("/api/admin/pages", new { slug = "Pré-Matrícula 2026!", title = "Pré", contentHtml = "<p>x</p>" }));
+        Assert.Equal("pre-matricula-2026", r.GetProperty("slug").GetString());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PutAsJsonAsync("/api/admin/pages", new { slug = "", title = "x" })).StatusCode);
+
+        await _admin.PutAsJsonAsync("/api/admin/pages", new { slug = "outra", title = "Outra" });
+        var conflict = await _admin.PutAsJsonAsync("/api/admin/pages", new { oldSlug = "outra", slug = "pre-matricula-2026", title = "Outra" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, conflict.StatusCode);
+
+        await _admin.PutAsJsonAsync("/api/admin/pages", new { oldSlug = "outra", slug = "renomeada", title = "Outra" });
+        Assert.Equal(HttpStatusCode.NotFound, (await _admin.GetAsync("/api/admin/pages/outra")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _anon.GetAsync("/api/pages/renomeada")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.DeleteAsync("/api/admin/pages/renomeada")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Banners_require_desktop_image_and_appear_on_home()
+    {
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PutAsJsonAsync("/api/admin/banners", new { ctaLabel = "Oi" })).StatusCode);
+        var path = await Upload("slides");
+        var b = await Json(await _admin.PutAsJsonAsync("/api/admin/banners", new { imagePath = path, ctaLabel = "Saiba mais", ctaUrl = "/x" }));
+        var id = b.GetProperty("id").GetString();
+        Assert.Contains(id!, (await Json(await _anon.GetAsync("/api/home"))).GetProperty("heroSlides").ToString());
+
+        await _admin.PostAsync($"/api/admin/banners/{id}/toggle", null);
+        Assert.DoesNotContain(id!, (await Json(await _anon.GetAsync("/api/home"))).GetProperty("heroSlides").ToString());
+        // caminho fora da pasta "slides" é ignorado
+        var bad = await _admin.PutAsJsonAsync("/api/admin/banners", new { imagePath = "../../etc/passwd" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.DeleteAsync($"/api/admin/banners/{id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Sobre_ava_and_named_images()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await _admin.PutAsJsonAsync("/api/admin/sobre", new { title = "Sobre", subtitle = "s", contentHtml = "<p>a</p>" })).StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PutAsJsonAsync("/api/admin/sobre", new { title = "" })).StatusCode);
+
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(Png), "file", "a.png" } };
+        Assert.Equal(HttpStatusCode.OK, (await _admin.PutAsync("/api/admin/images/sobre_hero", form)).StatusCode);
+        using var form3 = new MultipartFormDataContent { { new ByteArrayContent(Png), "file", "a.png" } };
+        Assert.Equal(HttpStatusCode.BadRequest, (await _admin.PutAsync("/api/admin/images/qualquer_coisa", form3)).StatusCode);
+        Assert.Contains("sobre_hero", await _admin.GetStringAsync("/api/admin/images"));
+
+        using var s1 = new MultipartFormDataContent { { new ByteArrayContent(Png), "file", "a.png" } };
+        Assert.Equal(HttpStatusCode.OK, (await _admin.PostAsync("/api/admin/sobre/slides", s1)).StatusCode);
+        Assert.Contains("sobre_slide_1", await _admin.GetStringAsync("/api/admin/images?prefix=sobre_slide_"));
+
+        var ava = await _admin.PutAsJsonAsync("/api/admin/ava-guide", new { enabled = true, title = "Guia", steps = new[] { new { imgKey = "0", title = "Passo 1" }, new { imgKey = "1", title = "Passo 2" } } });
+        Assert.Equal(HttpStatusCode.OK, ava.StatusCode);
+        Assert.Equal(2, (await Json(ava)).GetProperty("steps").GetArrayLength());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PutAsJsonAsync("/api/admin/ava-guide", new { title = "G", steps = new[] { new { title = "" } } })).StatusCode);
+    }
 }
