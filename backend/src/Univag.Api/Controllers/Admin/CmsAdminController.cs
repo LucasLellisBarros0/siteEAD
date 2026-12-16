@@ -21,7 +21,7 @@ public partial class CmsAdminController(AppDbContext db, SiteContentService cont
     // ── Imagens nomeadas ────────────────────────────────────────────────
 
     // Somente chaves conhecidas; o cliente nunca escolhe um nome arbitrário.
-    [GeneratedRegex(@"^(calendar_pdf|manuals_banner|sobre_hero|sobre_slide_\d{1,3}|ava_step_img_[a-z0-9]{1,20})$")]
+    [GeneratedRegex(@"^(calendar_pdf|manuals_banner|logo_nav|logo_footer|favicon|emec_qr|scholarships_cover|cookie_policy_pdf|sobre_hero|sobre_slide_\d{1,3}|ava_step_img_[a-z0-9]{1,20})$")]
     private static partial Regex ImageKey();
 
     private const int MaxSlides = 10;
@@ -41,8 +41,9 @@ public partial class CmsAdminController(AppDbContext db, SiteContentService cont
     public async Task<IActionResult> PutImage(string key, [FromForm] IFormFile file)
     {
         if (!ImageKey().IsMatch(key)) return BadRequest(new { error = "Chave inválida." });
-        var pdf = key == "calendar_pdf";
-        var (stored, error) = await files.SaveAsync(file, "site-images", pdfOnly: pdf, maxKb: pdf ? 20480 : 8192);
+        var pdf = key is "calendar_pdf" or "cookie_policy_pdf";
+        var maxKb = key switch { "calendar_pdf" => 20480, "cookie_policy_pdf" => 10240, "favicon" => 512, "logo_nav" or "logo_footer" or "emec_qr" => 2048, "scholarships_cover" => 4096, _ => 8192 };
+        var (stored, error) = await files.SaveAsync(file, "site-images", pdfOnly: pdf, maxKb: maxKb);
         if (stored is null) return Invalid(this, "file", error!);
         var row = await db.SiteImages.FindAsync(key);
         var previous = row?.ImagePath;

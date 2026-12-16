@@ -9,7 +9,7 @@ public record StoredFile(string Path, string Filename, string Url);
 public class FileStore(IConfiguration config, IWebHostEnvironment env)
 {
     public static readonly string[] Folders =
-        ["modalities", "news", "contact-cards", "tutors", "nivelamento", "manuals", "site-images", "slides", "avatars", "media/pages/images", "media/pages/docs"];
+        ["modalities", "news", "contact-cards", "tutors", "nivelamento", "manuals", "site-content", "site-images", "slides", "avatars", "media/pages/images", "media/pages/docs"];
 
     private string Root => config["Storage:Root"] is { Length: > 0 } r ? r : Path.Combine(env.ContentRootPath, "storage");
 

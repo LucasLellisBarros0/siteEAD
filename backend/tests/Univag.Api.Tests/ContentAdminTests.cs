@@ -168,4 +168,39 @@ public class ContentAdminTests : IClassFixture<ApiFactory>
         var av = await Json(await _admin.PutAsync("/api/admin/profile/avatar", form));
         Assert.StartsWith("/storage/avatars/", av.GetProperty("avatar").GetString());
     }
+
+    [Fact]
+    public async Task Site_content_editor_validates_cleans_and_preserves_other_sections()
+    {
+        await _admin.PutAsJsonAsync("/api/admin/pages", new { slug = "keep-me", title = "Keep" });
+        var cur = await Json(await _admin.GetAsync("/api/admin/site-content"));
+        var site = JsonSerializer.Deserialize<Dictionary<string, object>>(cur.GetProperty("content").GetProperty("site").GetRawText())!;
+
+        site["site_name"] = "";
+        var bad = await _admin.PutAsJsonAsync("/api/admin/site-content", new { site });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.StatusCode);
+
+        site["site_name"] = "UNIVAG EAD";
+        site["main_menu"] = new object[] { new { label = "Início", url = "/" }, new { label = "", url = "" } };   // linha vazia é descartada
+        site["social_links"] = new object[] { new { icon = "bi-myspace", color = "#fff", label = "x", url = "javascript:alert(1)" } };
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PutAsJsonAsync("/api/admin/site-content", new { site })).StatusCode);
+
+        site["social_links"] = Array.Empty<object>();
+        var courses = new { items = new[] { new { title = "ADS", image = "/storage/site-content/a.png", tags = "A\n\nB", url = "/x" } } };
+        var ok = await _admin.PutAsJsonAsync("/api/admin/site-content", new { site, courses });
+        Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        var saved = (await Json(ok)).GetProperty("content");
+        Assert.Equal(1, saved.GetProperty("site").GetProperty("main_menu").GetArrayLength());
+        Assert.Equal(2, saved.GetProperty("courses").GetProperty("items")[0].GetProperty("tags").GetArrayLength());
+        Assert.Equal(HttpStatusCode.OK, (await _anon.GetAsync("/api/pages/keep-me")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Custom_code_validates_scss()
+    {
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PutAsJsonAsync("/api/admin/custom-code", new { scss = "a { color: ", head = "", body = "" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.PutAsJsonAsync("/api/admin/custom-code", new { scss = "$c: red; a { color: $c; }", head = "<meta name=x>", body = "" })).StatusCode);
+        Assert.Contains("red", await _anon.GetStringAsync("/custom-style"));
+        Assert.Equal("<meta name=x>", (await Json(await _admin.GetAsync("/api/admin/custom-code"))).GetProperty("head").GetString());
+    }
 }
