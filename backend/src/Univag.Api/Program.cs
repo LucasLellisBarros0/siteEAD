@@ -29,13 +29,28 @@ var jwtKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrEmpty(jwtKey) || jwtKey.Length < 32)
     throw new InvalidOperationException("Configure Jwt:Key com ao menos 32 caracteres (variável Jwt__Key).");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
+{
     o.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true, ValidIssuer = builder.Configuration["Jwt:Issuer"],
         ValidateAudience = true, ValidAudience = builder.Configuration["Jwt:Audience"],
         ValidateIssuerSigningKey = true, IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
         ClockSkew = TimeSpan.FromMinutes(1),
-    });
+    };
+    // Token de usuário desativado, removido ou com papel alterado deixa de valer na hora (não espera as 8 h).
+    o.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async ctx =>
+        {
+            var idText = ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var role = ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+            var db = ctx.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+            var ok = long.TryParse(idText, out var id)
+                && await db.Users.AsNoTracking().AnyAsync(u => u.Id == id && u.Active && u.Role == role);
+            if (!ok) ctx.Fail("Sessão inválida.");
+        },
+    };
+});
 builder.Services.AddAuthorization();
 
 // Formulário público que envia e-mail e login: limite por IP (o contato tinha 5 / 10 min no Laravel).

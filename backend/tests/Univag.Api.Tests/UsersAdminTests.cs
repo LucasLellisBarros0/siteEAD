@@ -63,4 +63,22 @@ public class UsersAdminTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.OK, (await adm2.PutAsJsonAsync($"/api/admin/users/{adminId}", new { username = "admin", email = "a@x.com", role = "editor", active = true })).StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await adm2.PutAsJsonAsync($"/api/admin/users/{second.GetProperty("id").GetInt64()}", new { username = "adm2", email = "2@x.com", role = "editor", active = true })).StatusCode);
     }
+
+    [Fact]
+    public async Task Token_stops_working_when_user_is_deactivated()
+    {
+        _f.Seed(db =>
+        {
+            db.Users.Add(new User { Username = "boss", Role = "admin", Email = "b@x.com", Password = BCrypt.Net.BCrypt.HashPassword("secret123", 4) });
+            db.Users.Add(new User { Username = "temp", Role = "editor", Email = "t@x.com", Password = BCrypt.Net.BCrypt.HashPassword("secret123", 4) });
+        });
+        var boss = As("boss");
+        var temp = As("temp");
+        Assert.Equal(HttpStatusCode.OK, (await temp.GetAsync("/api/admin/modalities")).StatusCode);
+
+        var id = (await Json(await boss.GetAsync("/api/admin/users"))).EnumerateArray().First(u => u.GetProperty("username").GetString() == "temp").GetProperty("id").GetInt64();
+        var off = await boss.PutAsJsonAsync($"/api/admin/users/{id}", new { username = "temp", email = "t@x.com", role = "editor", active = false });
+        Assert.Equal(HttpStatusCode.OK, off.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await temp.GetAsync("/api/admin/modalities")).StatusCode);
+    }
 }
