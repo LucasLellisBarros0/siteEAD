@@ -1,0 +1,88 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Univag.Api.Data;
+
+namespace Univag.Api.Tests;
+
+public class ContentAdminTests : IClassFixture<ApiFactory>
+{
+    private readonly HttpClient _anon;
+    private readonly HttpClient _admin;
+
+    public ContentAdminTests(ApiFactory f)
+    {
+        f.Seed(db =>
+        {
+            if (db.Users.Any()) return;
+            db.Users.Add(new User { Username = "admin", Role = "admin", Email = "a@x.com", Password = BCrypt.Net.BCrypt.HashPassword("secret123", 4) });
+        });
+        _anon = f.CreateClient();
+        _admin = f.CreateClient();
+        var r = _admin.PostAsJsonAsync("/api/auth/login", new { username = "admin", password = "secret123" }).Result;
+        var token = r.Content.ReadFromJsonAsync<JsonElement>().Result.GetProperty("token").GetString();
+        _admin.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+    }
+
+    private static async Task<JsonElement> Json(HttpResponseMessage r) => await r.Content.ReadFromJsonAsync<JsonElement>();
+
+    [Fact]
+    public async Task Requires_auth()
+    {
+        foreach (var url in new[] { "/api/admin/calendar/events", "/api/admin/faqs", "/api/admin/manuals", "/api/admin/manual-categories" })
+            Assert.Equal(HttpStatusCode.Unauthorized, (await _anon.GetAsync(url)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Calendar_category_gets_slug_and_event_validates_dates()
+    {
+        var cat = await Json(await _admin.PostAsJsonAsync("/api/admin/calendar/categories", new { name = "Provas", colorPrimary = "#ff0000" }));
+        Assert.Equal($"cat_{cat.GetProperty("id").GetInt64()}", cat.GetProperty("slug").GetString());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PostAsJsonAsync("/api/admin/calendar/categories", new { name = "x", colorPrimary = "red" })).StatusCode);
+
+        var bad = await _admin.PostAsJsonAsync("/api/admin/calendar/events", new { title = "P1", dateStart = "2026-05-10", dateEnd = "2026-05-01", category = "other" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, bad.StatusCode);
+        var ok = await _admin.PostAsJsonAsync("/api/admin/calendar/events", new { title = "P1", dateStart = "2026-05-10", dateEnd = "2026-05-12", category = cat.GetProperty("slug").GetString() });
+        Assert.Equal(HttpStatusCode.Created, ok.StatusCode);
+
+        var pub = await Json(await _anon.GetAsync("/api/calendar"));
+        Assert.Contains("P1", pub.ToString());
+
+        Assert.Equal(HttpStatusCode.OK, (await _admin.DeleteAsync("/api/admin/calendar/events")).StatusCode);
+        Assert.Equal(0, (await Json(await _admin.GetAsync("/api/admin/calendar/events"))).GetArrayLength());
+    }
+
+    [Fact]
+    public async Task Faq_crud_and_category_slug()
+    {
+        var cat = await Json(await _admin.PostAsJsonAsync("/api/admin/faq-categories", new { name = "Matrícula" }));
+        Assert.StartsWith("faq_", cat.GetProperty("slug").GetString());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PostAsJsonAsync("/api/admin/faqs", new { question = "", answer = "a", category = "x" })).StatusCode);
+        var faq = await Json(await _admin.PostAsJsonAsync("/api/admin/faqs", new { question = "Como?", answer = "Assim.", category = cat.GetProperty("slug").GetString() }));
+        var id = faq.GetProperty("id").GetInt64();
+        var toggled = await Json(await _admin.PostAsync($"/api/admin/faqs/{id}/toggle", null));
+        Assert.False(toggled.GetProperty("active").GetBoolean());
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.DeleteAsync($"/api/admin/faqs/{id}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Manual_categories_and_cascade()
+    {
+        var r = await _admin.PostAsJsonAsync("/api/admin/manual-categories", new { key = "Prof Tutor!", title = "Professores" });
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Equal("proftutor", (await Json(r)).GetProperty("key").GetString());
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PostAsJsonAsync("/api/admin/manual-categories", new { key = "proftutor", title = "Dup" })).StatusCode);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PostAsJsonAsync("/api/admin/manuals", new { title = "M", category = "nao-existe", mediaType = "pdf" })).StatusCode);
+        var m = await _admin.PostAsJsonAsync("/api/admin/manuals", new { title = "Guia", category = "proftutor", mediaType = "video", videoUrl = "https://youtu.be/dQw4w9WgXcQ" });
+        Assert.Equal(HttpStatusCode.Created, m.StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await _admin.DeleteAsync("/api/admin/manual-categories/proftutor")).StatusCode);
+        Assert.DoesNotContain("Guia", (await _admin.GetAsync("/api/admin/manuals")).Content.ReadAsStringAsync().Result);
+
+        var cfg = await _admin.PutAsJsonAsync("/api/admin/manual-page", new { title = "Manuais", intro = "Oi" });
+        Assert.Equal(HttpStatusCode.OK, cfg.StatusCode);
+        Assert.Equal("Manuais", (await Json(await _admin.GetAsync("/api/admin/manual-page"))).GetProperty("title").GetString());
+    }
+}
