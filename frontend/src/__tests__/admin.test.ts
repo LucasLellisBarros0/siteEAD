@@ -10,7 +10,9 @@ vi.mock('@/api/client', async (orig) => {
 import { ApiError, del, get, post, put, tokenStore } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import CrudView from '@/views/admin/CrudView.vue'
+import ForgotPasswordView from '@/views/admin/ForgotPasswordView.vue'
 import LoginView from '@/views/admin/LoginView.vue'
+import ResetPasswordView from '@/views/admin/ResetPasswordView.vue'
 
 function makeRouter(resource = 'faqs') {
   return createRouter({
@@ -125,5 +127,49 @@ describe('CrudView (faqs)', () => {
 
     await w.findAll('button').find((b) => b.text() === 'Excluir')!.trigger('click')
     expect(del).toHaveBeenCalledWith('/api/admin/faqs/1')
+  })
+})
+
+describe('redefinição de senha', () => {
+  it('esqueci a senha mostra a mesma confirmação e envia o e-mail', async () => {
+    const router = makeRouter()
+    const w = mount(ForgotPasswordView, { global: { plugins: [createPinia(), router] } })
+    vi.mocked(post).mockResolvedValueOnce({ sent: true })
+    await w.find('#e').setValue('ana@x.com')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(post).toHaveBeenCalledWith('/api/auth/forgot', { email: 'ana@x.com' })
+    expect(w.find('[role=status]').text()).toContain('Se o e-mail estiver cadastrado')
+  })
+
+  it('redefinir valida localmente, envia o token da URL e volta ao login', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/admin/login', component: LoginView },
+        { path: '/admin/redefinir-senha/:token', component: ResetPasswordView },
+      ],
+    })
+    await router.push('/admin/redefinir-senha/abc123?email=ana%40x.com')
+    await router.isReady()
+    const w = mount(ResetPasswordView, { global: { plugins: [createPinia(), router] } })
+    await w.find('#p').setValue('nova12345')
+    await w.find('#c').setValue('diferente1')
+    await w.find('form').trigger('submit')
+    expect(w.find('[role=alert]').text()).toContain('não confere')
+    expect(post).not.toHaveBeenCalled()
+
+    vi.mocked(post).mockRejectedValueOnce(new ApiError(422))
+    await w.find('#c').setValue('nova12345')
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(w.find('[role=alert]').text()).toContain('inválido ou expirado')
+
+    vi.mocked(post).mockResolvedValueOnce({ reset: true })
+    await w.find('form').trigger('submit')
+    await flushPromises()
+    expect(post).toHaveBeenLastCalledWith('/api/auth/reset', { email: 'ana@x.com', token: 'abc123', password: 'nova12345', passwordConfirmation: 'nova12345' })
+    expect(router.currentRoute.value.path).toBe('/admin/login')
+    expect(router.currentRoute.value.query.reset).toBe('1')
   })
 })

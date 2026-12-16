@@ -6,6 +6,7 @@ namespace Univag.Api.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     public DbSet<SiteImage> SiteImages => Set<SiteImage>();
     public DbSet<ManualCategory> ManualCategories => Set<ManualCategory>();
@@ -28,6 +29,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<User>().ToTable("users");
+        b.Entity<PasswordResetToken>().ToTable("password_reset_tokens").HasKey(e => e.Email);
         b.Entity<SiteSetting>().ToTable("site_settings").HasKey(e => e.Key);
         b.Entity<SiteImage>().ToTable("site_images").HasKey(e => e.ImageKey);
         b.Entity<ManualPageConfig>().ToTable("manual_page_configs").HasKey(e => e.ConfigKey);

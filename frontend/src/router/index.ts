@@ -23,6 +23,8 @@ export const router = createRouter({
     { path: '/page/:slug([a-z0-9-]+)', component: () => import('@/views/PageView.vue') },
     { path: '/noticias/:id(\\d+)', component: () => import('@/views/NewsView.vue') },
     { path: '/admin/login', component: () => import('@/views/admin/LoginView.vue'), meta: { admin: true } },
+    { path: '/admin/esqueci-senha', component: () => import('@/views/admin/ForgotPasswordView.vue'), meta: { admin: true } },
+    { path: '/admin/redefinir-senha/:token([a-f0-9]+)', component: () => import('@/views/admin/ResetPasswordView.vue'), meta: { admin: true } },
     {
       path: '/admin',
       component: () => import('@/layouts/AdminLayout.vue'),

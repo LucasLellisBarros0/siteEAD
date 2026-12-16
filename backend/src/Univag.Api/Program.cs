@@ -64,6 +64,11 @@ builder.Services.AddRateLimiter(o =>
         ctx.Connection.RemoteIpAddress?.ToString() ?? "?", _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10) }));
     o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "?", _ => new FixedWindowRateLimiterOptions { PermitLimit = builder.Configuration.GetValue("RateLimit:Login", 10), Window = TimeSpan.FromMinutes(5) }));
+    // Esqueci/redefinir senha (no Laravel: 5 pedidos e 10 tentativas por IP em 15 min).
+    o.AddPolicy("forgot", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "?", _ => new FixedWindowRateLimiterOptions { PermitLimit = builder.Configuration.GetValue("RateLimit:Forgot", 5), Window = TimeSpan.FromMinutes(15) }));
+    o.AddPolicy("reset", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "?", _ => new FixedWindowRateLimiterOptions { PermitLimit = builder.Configuration.GetValue("RateLimit:Reset", 10), Window = TimeSpan.FromMinutes(15) }));
 });
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p

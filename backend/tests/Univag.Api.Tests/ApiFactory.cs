@@ -15,6 +15,13 @@ public class FakeMailer : IContactMailer
         Sent.Add((recipients.ToArray(), msg));
         return Task.CompletedTask;
     }
+
+    public List<(string To, string Url, int Minutes)> Resets { get; } = [];
+    public Task SendPasswordResetAsync(string to, string displayName, string url, int minutes, CancellationToken ct)
+    {
+        lock (Resets) Resets.Add((to, url, minutes));
+        return Task.CompletedTask;
+    }
 }
 
 public class ApiFactory : WebApplicationFactory<Program>
@@ -28,6 +35,9 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={_db}");
         builder.UseSetting("Storage:Root", StorageDir);
         builder.UseSetting("RateLimit:Login", "100000");
+        builder.UseSetting("RateLimit:Forgot", "100000");
+        builder.UseSetting("RateLimit:Reset", "100000");
+        builder.UseSetting("App:PublicUrl", "https://ead.example.test");
         builder.UseSetting("Seed:AdminUser", "");
         builder.UseSetting("Jwt:Key", "test-key-test-key-test-key-test-key-1234");
         builder.UseSetting("Jwt:Issuer", "univag-ead");

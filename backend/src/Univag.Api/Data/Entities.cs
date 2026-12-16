@@ -21,6 +21,14 @@ public class User
     public DateTime? UpdatedAt { get; set; }
 }
 
+/// <summary>Tabela password_reset_tokens do Laravel. Aqui o token guardado é o SHA-256 do token enviado por e-mail.</summary>
+public class PasswordResetToken
+{
+    public string Email { get; set; } = "";
+    public string Token { get; set; } = "";
+    public DateTime? CreatedAt { get; set; }
+}
+
 public class SiteSetting
 {
     public string Key { get; set; } = "";

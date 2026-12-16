@@ -41,8 +41,10 @@ async function submit() {
         <label for="p">Senha</label>
         <input id="p" v-model="password" type="password" autocomplete="current-password" required />
       </div>
+      <div v-if="route.query.reset === '1' && !error" role="status">Senha redefinida. Entre com a nova senha.</div>
       <div v-if="error" class="adm-err" role="alert">{{ error }}</div>
       <button class="adm-btn primary" :disabled="busy">{{ busy ? 'Entrando…' : 'Entrar' }}</button>
+      <p class="adm-hint"><RouterLink to="/admin/esqueci-senha">Esqueci minha senha</RouterLink></p>
     </form>
   </div>
 </template>
