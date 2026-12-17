@@ -33,8 +33,9 @@ public class BackupService(AppDbContext db, FileStore files, SiteContentService 
     private const long MaxTableBytes = 256L * 1024 * 1024;
     private const long MaxTotalBytes = 2L * 1024 * 1024 * 1024;
 
-    // Só tipos que o próprio upload aceita. Um backup adulterado não pode plantar HTML/SVG/script no domínio do site.
-    private static readonly HashSet<string> FileExtensions = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".pdf" };
+    // Imagens e PDF, nada de HTML/JS no domínio do site. SVG e ICO entram só aqui: o site em Laravel usava logos .svg e
+    // favicon .ico, e o backup real os contém. A API serve SVG com CSP "sandbox" (Program.cs), e o upload continua recusando SVG.
+    private static readonly HashSet<string> FileExtensions = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".gif", ".webp", ".pdf", ".ico", ".svg" };
 
     private ISqlGenerationHelper Sql => ((IInfrastructure<IServiceProvider>)db).Instance.GetRequiredService<ISqlGenerationHelper>();
     private string Q(string identifier) => Sql.DelimitIdentifier(identifier);

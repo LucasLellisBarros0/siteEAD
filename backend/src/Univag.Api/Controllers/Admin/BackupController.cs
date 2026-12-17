@@ -10,7 +10,7 @@ namespace Univag.Api.Controllers.Admin;
 [Route("api/admin/backup")]
 public class BackupController(BackupService backups, AuditService audit) : ControllerBase
 {
-    private const long MaxUpload = 64L * 1024 * 1024;
+    private const long MaxUpload = 512L * 1024 * 1024;
 
     [HttpGet]
     public async Task<IActionResult> Download(CancellationToken ct)

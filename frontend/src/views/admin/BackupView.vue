@@ -61,7 +61,7 @@ async function restore() {
     <p>O conteúdo atual das tabelas do backup é <strong>substituído</strong>. Aceita backups feitos por este sistema ou pelo CMS em Laravel (formato 2.x).</p>
     <form @submit.prevent="restore">
       <div class="adm-field">
-        <label for="f">Arquivo de backup (.zip, até 64 MB)</label>
+        <label for="f">Arquivo de backup (.zip, até 512 MB)</label>
         <input id="f" type="file" accept=".zip,application/zip" @change="file = ($event.target as HTMLInputElement).files?.[0] ?? null" />
       </div>
       <label class="adm-check"><input v-model="includeUsers" type="checkbox" /> Restaurar também os usuários (inclui senhas e pode remover o seu acesso)</label>

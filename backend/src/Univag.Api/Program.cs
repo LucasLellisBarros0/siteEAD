@@ -109,7 +109,14 @@ app.UseRateLimiter();
 // Uploads: mesma URL do Laravel (/storage/...). Aponte Storage:Root para storage/app/public existente.
 var storageRoot = app.Configuration["Storage:Root"] is { Length: > 0 } root ? root : Path.Combine(app.Environment.ContentRootPath, "storage");
 Directory.CreateDirectory(storageRoot);
-app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(Path.GetFullPath(storageRoot)), RequestPath = "/storage" });
+app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(Path.GetFullPath(storageRoot)), RequestPath = "/storage",
+    // SVGs antigos (logos do Laravel, restaurados de backup) nunca executam script se abertos direto.
+    OnPrepareResponse = c =>
+    {
+        c.Context.Response.Headers.XContentTypeOptions = "nosniff";
+        if (c.File.Name.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) c.Context.Response.Headers.ContentSecurityPolicy = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
+    },
+});
 
 app.UseAuthentication();
 app.UseAuthorization();

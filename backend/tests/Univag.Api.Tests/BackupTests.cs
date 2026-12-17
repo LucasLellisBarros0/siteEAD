@@ -145,18 +145,23 @@ public class BackupTests : IClassFixture<ApiFactory>
             Add(z, "tables/site_settings.json", """[{"key":"k1","value":"v1","coluna_nova":"x","created_at":null}]""");
             Add(z, "_files/public/../escape.png", Png);
             Add(z, "_files/public/slides/ok.png", Png);
-            Add(z, "_files/public/slides/xss.svg", "<svg onload=alert(1)>");
+            Add(z, "_files/public/slides/logo.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>");
+            Add(z, "_files/public/slides/favicon.ico", "ico");
+            Add(z, "_files/public/slides/run.js", "alert(1)");
             Add(z, "_files/public/slides/page.html", "<script>1</script>");
             Add(z, "_files/public/.htaccess", "x");
         });
         var rr = await admin.PostAsync("/api/admin/backup/restore", Form(evil));
         Assert.Equal(HttpStatusCode.OK, rr.StatusCode);
         var body = await rr.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(1, body.GetProperty("files").GetInt32());
+        Assert.Equal(3, body.GetProperty("files").GetInt32());
         Assert.Equal(4, body.GetProperty("skippedFiles").GetInt32());
 
         Assert.True(File.Exists(Path.Combine(_f.StorageDir, "slides", "ok.png")));
-        Assert.False(File.Exists(Path.Combine(_f.StorageDir, "slides", "xss.svg")));
+        Assert.False(File.Exists(Path.Combine(_f.StorageDir, "slides", "run.js")));
+        var svg = await _f.CreateClient().GetAsync("/storage/slides/logo.svg");
+        Assert.Equal(HttpStatusCode.OK, svg.StatusCode);
+        Assert.Contains("sandbox", string.Join(";", svg.Headers.GetValues("Content-Security-Policy")));
         Assert.False(File.Exists(Path.Combine(_f.StorageDir, "slides", "page.html")));
         Assert.False(File.Exists(Path.Combine(Path.GetDirectoryName(_f.StorageDir)!, "escape.png")));
 
