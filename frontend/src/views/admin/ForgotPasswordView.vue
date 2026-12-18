@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ApiError, post } from '@/api/client'
+import '@/admin/admin.css'
 import { useTitle } from '@/composables/page'
 
 useTitle('Esqueci minha senha · Admin')

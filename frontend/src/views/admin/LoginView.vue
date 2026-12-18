@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/api/client'
+import '@/admin/admin.css'
 import { useTitle } from '@/composables/page'
 import { useAuthStore } from '@/stores/auth'
 

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError, post } from '@/api/client'
+import '@/admin/admin.css'
 import { useTitle } from '@/composables/page'
 
 useTitle('Redefinir senha · Admin')
