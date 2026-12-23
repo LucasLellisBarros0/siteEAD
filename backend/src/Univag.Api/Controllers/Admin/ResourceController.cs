@@ -98,7 +98,7 @@ public abstract class ResourceController<T>(AppDbContext db, AuditService audit,
     }
 
     [HttpDelete("{id:long}")]
-    public async Task<IActionResult> Delete(long id)
+    public virtual async Task<IActionResult> Delete(long id)
     {
         var e = await db.Set<T>().FindAsync(id);
         if (e is null) return NotFound();

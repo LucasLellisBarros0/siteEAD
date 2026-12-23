@@ -90,11 +90,17 @@ describe('CrudView (faqs)', () => {
     return w
   }
 
+  /** Abre a engrenagem da primeira linha e clica no item do menu. */
+  async function viaGear(w: Awaited<ReturnType<typeof setup>>, label: string) {
+    await w.find('.mat-menu > button').trigger('click')
+    await w.findAll('.mat-menu-pop button').find((b) => b.text() === label)!.trigger('click')
+  }
+
   it('lista com a categoria pelo nome e alterna ativo', async () => {
     const w = await setup()
     expect(w.text()).toContain('Como?')
     expect(w.text()).toContain('Geral')
-    await w.findAll('button').find((b) => b.text() === 'Desativar')!.trigger('click')
+    await viaGear(w, 'Desativar')
     expect(post).toHaveBeenCalledWith('/api/admin/faqs/1/toggle', {})
   })
 
@@ -118,14 +124,14 @@ describe('CrudView (faqs)', () => {
 
   it('edita via PUT e exclui com confirmação', async () => {
     const w = await setup()
-    await w.findAll('button').find((b) => b.text() === 'Editar')!.trigger('click')
+    await viaGear(w, 'Editar')
     expect((w.find('#f-question').element as HTMLInputElement | HTMLTextAreaElement).value).toBe('Como?')
     vi.mocked(put).mockResolvedValueOnce({})
     await w.find('form').trigger('submit')
     await flushPromises()
     expect(put).toHaveBeenCalledWith('/api/admin/faqs/1', expect.objectContaining({ id: 1, question: 'Como?' }))
 
-    await w.findAll('button').find((b) => b.text() === 'Excluir')!.trigger('click')
+    await viaGear(w, 'Excluir')
     expect(del).toHaveBeenCalledWith('/api/admin/faqs/1')
   })
 })

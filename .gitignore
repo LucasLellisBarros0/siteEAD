@@ -41,3 +41,7 @@ Thumbs.db
 
 # Stack .NET + Vue
 .env.dotnet
+
+# Dados pessoais (CPF de autores) e histórico do tinker: nunca versionar
+/planilhas/
+/storage/.config/

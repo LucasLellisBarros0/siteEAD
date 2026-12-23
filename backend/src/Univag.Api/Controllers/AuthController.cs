@@ -117,7 +117,6 @@ public class AuthController(AppDbContext db, IConfiguration config) : Controller
     private static object Dto(User u) => new
     {
         u.Id, u.Username, u.Name, u.Email, u.Role, avatar = Services.StorageUrls.Url(u.AvatarPath),
-        uiColor = u.UiColor, uiColor2 = u.UiColor2, uiGradDeg = u.UiGradDeg, uiFont = u.UiFont,
     };
 
     private string IssueToken(User u)

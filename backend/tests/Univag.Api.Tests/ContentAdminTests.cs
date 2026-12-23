@@ -156,12 +156,6 @@ public class ContentAdminTests : IClassFixture<ApiFactory>
         var d = await Json(await _admin.GetAsync("/api/admin/dashboard"));
         Assert.Contains("Notícias", d.ToString());
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await _admin.PutAsJsonAsync("/api/admin/profile/theme", new { uiColor = "azul", uiFont = "Comic" })).StatusCode);
-        var t = await Json(await _admin.PutAsJsonAsync("/api/admin/profile/theme", new { uiColor = "#112233", uiGradDeg = 90, uiFont = "Inter" }));
-        Assert.Equal("#112233", t.GetProperty("uiColor").GetString());
-        var reset = await Json(await _admin.DeleteAsync("/api/admin/profile/theme"));
-        Assert.Equal(135, reset.GetProperty("uiGradDeg").GetInt32());
-
         var wrong = await _admin.PutAsJsonAsync("/api/admin/profile/password", new { currentPassword = "errada", password = "novasenha1", passwordConfirmation = "novasenha1" });
         Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.StatusCode);
         using var form = new MultipartFormDataContent { { new ByteArrayContent(Png), "file", "a.png" } };

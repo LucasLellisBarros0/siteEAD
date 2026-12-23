@@ -95,6 +95,10 @@ if (devSqlite || app.Configuration.GetValue<bool>("Database:AutoCreate"))
     }
 }
 
+// Módulo Materiais: cria as tabelas mat_* que faltarem (também em banco já existente do Laravel/.NET).
+using (var scope = app.Services.CreateScope())
+    MaterialsSchema.Ensure(scope.ServiceProvider.GetRequiredService<AppDbContext>(), app.Logger);
+
 // Atrás de nginx/Traefik o IP real vem em X-Forwarded-For (senão o rate limit trata todo mundo como um IP só).
 if (app.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders"))
 {

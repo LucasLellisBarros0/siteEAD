@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ToggleSwitch from '@/admin/ToggleSwitch.vue'
 import { reactive, ref } from 'vue'
 import { ApiError, del, get, put } from '@/api/client'
 import { useResource, useTitle } from '@/composables/page'
@@ -66,8 +67,8 @@ async function remove(slug: string) {
       <form class="adm-form" @submit.prevent="save">
         <div class="adm-field"><label>Título *</label><input v-model="form.title" type="text" @input="onTitle" /><div v-if="errors.title" class="err">{{ errors.title }}</div></div>
         <div class="adm-field"><label>Slug *</label><input v-model="form.slug" type="text" @input="slugTouched = true" /><div v-if="errors.slug" class="err">{{ errors.slug }}</div></div>
-        <div class="adm-field chk"><label><input v-model="form.showNav" type="checkbox" /> Mostrar menu</label></div>
-        <div class="adm-field chk"><label><input v-model="form.showFooter" type="checkbox" /> Mostrar rodapé</label></div>
+        <div class="adm-field chk"><ToggleSwitch v-model="form.showNav">Mostrar menu</ToggleSwitch></div>
+        <div class="adm-field chk"><ToggleSwitch v-model="form.showFooter">Mostrar rodapé</ToggleSwitch></div>
         <div class="adm-field"><label>Cor de fundo</label><input v-model="form.bgColor" type="color" /><div v-if="errors.bgColor" class="err">{{ errors.bgColor }}</div></div>
         <div class="adm-field"><label>Conteúdo (HTML)</label><textarea v-model="form.contentHtml" rows="14" /></div>
         <div class="adm-actions"><button type="button" class="adm-btn" @click="open = false">Cancelar</button><button class="adm-btn primary">Salvar</button></div>

@@ -9,10 +9,6 @@ export interface AuthUser {
   email: string | null
   role: 'admin' | 'editor'
   avatar: string | null
-  uiColor: string | null
-  uiColor2: string | null
-  uiGradDeg: number
-  uiFont: string | null
 }
 
 export const useAuthStore = defineStore('auth', () => {

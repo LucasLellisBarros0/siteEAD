@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconField from './IconField.vue'
 import type { Field } from './resources'
 
 const props = defineProps<{ title: string; rows: Record<string, any>[]; fields: Field[]; blank: Record<string, any>; errors?: Record<string, string>; path: string }>()
@@ -20,6 +21,7 @@ function move(i: number, d: number) {
       <div v-for="f in fields" :key="f.name" class="adm-field">
         <label>{{ f.label }}</label>
         <textarea v-if="f.type === 'lines' || f.type === 'textarea'" v-model="row[f.name]" rows="3" />
+        <IconField v-else-if="f.type === 'icon'" v-model="row[f.name]" :prefix="!f.noPrefix" />
         <select v-else-if="f.type === 'select'" v-model="row[f.name]"><option v-for="o in f.options" :key="o.value" :value="o.value">{{ o.label }}</option></select>
         <input v-else v-model="row[f.name]" :type="f.type === 'color' ? 'color' : 'text'" />
         <div v-if="errors?.[`${path}.${i}.${f.name}`]" class="err">{{ errors[`${path}.${i}.${f.name}`] }}</div>

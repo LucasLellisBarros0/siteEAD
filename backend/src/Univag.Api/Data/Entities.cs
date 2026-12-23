@@ -13,10 +13,6 @@ public class User
     public string Role { get; set; } = "admin";
     public bool Active { get; set; } = true;
     public string? AvatarPath { get; set; }
-    public string? UiColor { get; set; }
-    public string? UiColor2 { get; set; }
-    public short UiGradDeg { get; set; } = 135;
-    public string? UiFont { get; set; }
     public DateTime? CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
 }

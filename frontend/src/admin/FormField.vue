@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import ToggleSwitch from './ToggleSwitch.vue'
 import { computed, ref } from 'vue'
 import { ApiError, upload } from '@/api/client'
+import IconField from './IconField.vue'
 import type { Field, Option } from './resources'
 
 const props = defineProps<{ field: Field; form: Record<string, any>; error?: string; options?: Option[] }>()
@@ -40,11 +42,12 @@ function clear() {
 <template>
   <div class="adm-field" :class="{ chk: type === 'checkbox' }">
     <template v-if="type === 'checkbox'">
-      <label><input v-model="form[field.name]" type="checkbox" /> {{ field.label }}</label>
+      <ToggleSwitch v-model="form[field.name]">{{ field.label }}</ToggleSwitch>
     </template>
     <template v-else>
       <label :for="`f-${field.name}`">{{ field.label }}<span v-if="field.required"> *</span></label>
-      <textarea v-if="type === 'textarea'" :id="`f-${field.name}`" v-model="form[field.name]" />
+      <IconField v-if="type === 'icon'" v-model="form[field.name]" :prefix="!field.noPrefix" />
+      <textarea v-else-if="type === 'textarea'" :id="`f-${field.name}`" v-model="form[field.name]" />
       <textarea v-else-if="type === 'lines'" :id="`f-${field.name}`" v-model="lines" />
       <select v-else-if="type === 'select'" :id="`f-${field.name}`" v-model="form[field.name]">
         <option v-for="o in options ?? field.options ?? []" :key="o.value" :value="o.value">{{ o.label }}</option>

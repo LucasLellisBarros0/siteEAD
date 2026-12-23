@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { setUnauthorizedHandler } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 
-const crud = (path: string, resource: string) => ({ path, component: () => import('@/views/admin/CrudView.vue'), meta: { resource } })
+const crud = (path: string, resource: string, wide = false) => ({ path, component: () => import('@/views/admin/CrudView.vue'), meta: { resource, wide } })
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -42,6 +42,23 @@ export const router = createRouter({
         { path: 'custom-code', component: () => import('@/views/admin/CustomCodeView.vue'), meta: { adminOnly: true } },
         { path: 'backup', component: () => import('@/views/admin/BackupView.vue'), meta: { adminOnly: true } },
         { path: 'logs', component: () => import('@/views/admin/LogsView.vue'), meta: { adminOnly: true } },
+        { path: 'materials', component: () => import('@/views/admin/MaterialsDashboardView.vue') },
+        { path: 'materials/contents', component: () => import('@/views/admin/MaterialsContentsView.vue'), meta: { wide: true } },
+        { path: 'materials/disciplines', component: () => import('@/views/admin/MaterialsDisciplinesView.vue'), meta: { resource: 'mat-disciplines', wide: true } },
+        crud('materials/courses', 'mat-courses'),
+        crud('materials/statuses', 'mat-statuses'),
+        crud('materials/people', 'mat-people'),
+        { path: 'materials/reports', component: () => import('@/views/admin/MaterialsReportsView.vue'), meta: { wide: true } },
+        { path: 'ava/reports', component: () => import('@/views/admin/AvaReportsView.vue'), meta: { wide: true } },
+        { path: 'ava', component: () => import('@/views/admin/AvaDashboardView.vue') },
+        { path: 'ava/offerings', component: () => import('@/views/admin/AvaOfferingsView.vue'), meta: { wide: true } },
+        { path: 'ava/recorded', component: () => import('@/views/admin/AvaRecordedView.vue'), meta: { wide: true } },
+        crud('ava/controls', 'ava-controls'),
+        crud('ava/terms', 'ava-terms'),
+        crud('ava/courses', 'ava-courses'),
+        crud('ava/term-dates', 'ava-term-dates'),
+        crud('ava/offer-formats', 'ava-offer-formats', true),
+        crud('ava/options', 'ava-options'),
         crud('modalities', 'modalities'),
         crud('news', 'news'),
         crud('contact-cards', 'contact-cards'),

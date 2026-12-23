@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import IconField from '@/admin/IconField.vue'
+import ToggleSwitch from '@/admin/ToggleSwitch.vue'
 import { reactive, ref } from 'vue'
 import { ApiError, get, put } from '@/api/client'
 import NamedImage from '@/admin/NamedImage.vue'
@@ -39,7 +41,7 @@ async function save() {
   <div v-if="flash" class="adm-flash">{{ flash }}</div>
   <form class="adm-form" @submit.prevent="save">
     <div class="adm-card adm-form">
-      <div class="adm-field chk"><label><input v-model="form.enabled" type="checkbox" /> Exibir no site</label></div>
+      <div class="adm-field chk"><ToggleSwitch v-model="form.enabled">Exibir no site</ToggleSwitch></div>
       <div class="adm-field"><label>Título *</label><input v-model="form.title" type="text" /><div v-if="errors.title" class="err">{{ errors.title }}</div></div>
       <div class="adm-field"><label>Subtítulo</label><input v-model="form.subtitle" type="text" /></div>
     </div>
@@ -49,7 +51,7 @@ async function save() {
       </div>
       <div class="adm-field"><label>Título *</label><input v-model="s.title" type="text" /><div v-if="errors[`steps.${i}.title`]" class="err">{{ errors[`steps.${i}.title`] }}</div></div>
       <div class="adm-field"><label>Descrição</label><textarea v-model="s.description" /></div>
-      <div class="adm-field"><label>Ícone (classe bi-…)</label><input v-model="s.icon" type="text" /></div>
+      <div class="adm-field"><label>Ícone</label><IconField v-model="s.icon" :prefix="false" /></div>
       <div class="adm-field"><label>Botão (texto)</label><input v-model="s.ctaLabel" type="text" /></div>
       <div class="adm-field"><label>Botão (link)</label><input v-model="s.ctaUrl" type="text" /></div>
       <NamedImage :key="imgVersion" :image-key="`ava_step_img_${s.imgKey}`" label="Imagem do passo" help="Salve o guia antes de enviar a imagem de um passo novo." />

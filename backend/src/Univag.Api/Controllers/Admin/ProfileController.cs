@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,19 +8,16 @@ using Univag.Api.Services;
 
 namespace Univag.Api.Controllers.Admin;
 
-/// <summary>"Meu perfil": qualquer usuário logado (inclusive editor) cuida do próprio avatar, tema e senha.</summary>
+/// <summary>"Meu perfil": qualquer usuário logado (inclusive editor) cuida do próprio avatar e senha.</summary>
 [ApiController, Authorize]
 [Route("api/admin/profile")]
-public partial class ProfileController(AppDbContext db, FileStore files, AuditService audit) : ControllerBase
+public class ProfileController(AppDbContext db, FileStore files, AuditService audit) : ControllerBase
 {
-    public static readonly string[] AllowedFonts = ["Poppins", "Montserrat", "Inter", "Roboto", "Lato", "Nunito", "Open Sans", "Raleway", "DM Sans", "Bebas Neue"];
-
     private async Task<User> Me() => await db.Users.FindAsync(long.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!)) ?? throw new InvalidOperationException();
 
     private static object Dto(User u) => new
     {
         u.Id, u.Username, u.Name, u.Email, u.Role, avatar = StorageUrls.Url(u.AvatarPath),
-        uiColor = u.UiColor, uiColor2 = u.UiColor2, uiGradDeg = u.UiGradDeg, uiFont = u.UiFont, fonts = AllowedFonts,
     };
 
     [HttpGet]
@@ -53,34 +49,6 @@ public partial class ProfileController(AppDbContext db, FileStore files, AuditSe
         return Ok(Dto(u));
     }
 
-    [HttpPut("theme")]
-    public async Task<IActionResult> SaveTheme([FromBody] JsonElement json)
-    {
-        var b = new Body(json);
-        var errors = new Dictionary<string, string>();
-        foreach (var f in new[] { "uiColor", "uiColor2" })
-            if (b.Str(f) is { Length: > 0 } c && !Hex().IsMatch(c)) errors[f] = "Informe uma cor no formato #RRGGBB.";
-        var deg = b.Has("uiGradDeg") ? b.Int("uiGradDeg", 135) : 135;
-        if (deg is < 0 or > 360) errors["uiGradDeg"] = "O ângulo deve estar entre 0 e 360.";
-        if (b.Str("uiFont") is { Length: > 0 } font && !AllowedFonts.Contains(font)) errors["uiFont"] = "Fonte inválida.";
-        if (errors.Count > 0) return UnprocessableEntity(new { errors });
-
-        var u = await Me();
-        u.UiColor = NullIfEmpty(b.Str("uiColor")); u.UiColor2 = NullIfEmpty(b.Str("uiColor2"));
-        u.UiGradDeg = (short)deg; u.UiFont = NullIfEmpty(b.Str("uiFont")); u.UpdatedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync();
-        return Ok(Dto(u));
-    }
-
-    [HttpDelete("theme")]
-    public async Task<IActionResult> ResetTheme()
-    {
-        var u = await Me();
-        u.UiColor = u.UiColor2 = u.UiFont = null; u.UiGradDeg = 135; u.UpdatedAt = DateTime.UtcNow;
-        await db.SaveChangesAsync();
-        return Ok(Dto(u));
-    }
-
     [HttpPut("password")]
     public async Task<IActionResult> ChangePassword([FromBody] JsonElement json)
     {
@@ -101,6 +69,4 @@ public partial class ProfileController(AppDbContext db, FileStore files, AuditSe
         return NoContent();
     }
 
-    private static string? NullIfEmpty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s;
-    [GeneratedRegex("^#[0-9a-fA-F]{6}$")] private static partial Regex Hex();
 }

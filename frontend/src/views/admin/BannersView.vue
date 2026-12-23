@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import GearIcon from '@/admin/GearIcon.vue'
+import ToggleSwitch from '@/admin/ToggleSwitch.vue'
 import { reactive, ref } from 'vue'
 import { ApiError, del, get, post, put } from '@/api/client'
 import FormField from '@/admin/FormField.vue'
@@ -44,7 +46,11 @@ async function save() {
 }
 async function toggle(s: Slide) { await post(`/api/admin/banners/${s.id}/toggle`, {}); await reload() }
 async function setOrder(s: Slide, e: Event) { await post(`/api/admin/banners/${s.id}/order`, { order: Number((e.target as HTMLInputElement).value) }); await reload() }
-async function remove(s: Slide) { if (confirm('Excluir este banner?')) { await del(`/api/admin/banners/${s.id}`); await reload() } }
+async function remove(s: Slide) { if (!confirm('Excluir este banner?')) return false; await del(`/api/admin/banners/${s.id}`); await reload(); return true }
+async function removeCurrent() {
+  const s = data.value?.find((x) => x.id === form.id)
+  if (s && (await remove(s))) open.value = false
+}
 </script>
 
 <template>
@@ -56,18 +62,25 @@ async function remove(s: Slide) { if (confirm('Excluir este banner?')) { await d
         <td><img class="adm-thumb" :src="s.image" alt="" /></td>
         <td>{{ s.cta_label || '—' }}</td>
         <td><input class="adm-input" style="width:70px" type="number" :value="s.order" @change="setOrder(s, $event)" /></td>
-        <td><span class="adm-badge" :class="s.active ? 'on' : 'off'">{{ s.active ? 'Ativo' : 'Inativo' }}</span></td>
-        <td><div class="adm-actions"><button class="adm-btn" @click="toggle(s)">{{ s.active ? 'Desativar' : 'Ativar' }}</button><button class="adm-btn" @click="edit(s)">Editar</button><button class="adm-btn danger" @click="remove(s)">Excluir</button></div></td>
+        <td><ToggleSwitch :model-value="s.active" :aria-label="s.active ? 'Desativar banner' : 'Ativar banner'" @update:model-value="toggle(s)">{{ s.active ? 'Ativo' : 'Inativo' }}</ToggleSwitch></td>
+        <td class="mat-gear-cell"><button class="adm-btn mat-gear" title="Editar ou excluir" aria-label="Editar ou excluir banner" @click="edit(s)"><GearIcon /></button></td>
       </tr>
       <tr v-if="data && !data.length"><td colspan="5">Nenhum banner.</td></tr>
     </tbody>
   </table>
   <div v-if="open" class="adm-modal" @mousedown.self="open = false">
-    <div>
+    <div class="mat-dmodal">
       <h2>{{ form.id ? 'Editar' : 'Novo' }} banner</h2>
-      <form class="adm-form" @submit.prevent="save">
-        <FormField v-for="f in fields" :key="f.name" :field="f" :form="form" :error="errors[f.name]" />
-        <div class="adm-actions"><button type="button" class="adm-btn" @click="open = false">Cancelar</button><button class="adm-btn primary">Salvar</button></div>
+      <form class="mat-dform-wrap" @submit.prevent="save">
+        <div class="adm-form mat-dform">
+          <FormField v-for="f in fields" :key="f.name" :field="f" :form="form" :error="errors[f.name]" />
+        </div>
+        <div class="mat-dfoot">
+          <button v-if="form.id" type="button" class="adm-btn danger" @click="removeCurrent">Excluir</button>
+          <span class="mat-dspacer" />
+          <button type="button" class="adm-btn" @click="open = false">Cancelar</button>
+          <button class="adm-btn primary">Salvar</button>
+        </div>
       </form>
     </div>
   </div>
