@@ -27,8 +27,8 @@
                 <input type="text" wire:model="categoryName" placeholder="Ex: Diplomas">
                 @error('categoryName') <span class="admin-field-error">{{ $message }}</span> @enderror
             </div>
-            <button type="submit" class="admin-btn admin-btn--primary">{{ $editingCategoryId ? 'Salvar' : 'Adicionar' }}</button>
             @if ($editingCategoryId)<button type="button" wire:click="resetCategory" class="admin-btn">Cancelar</button>@endif
+            <x-admin.fab-save :label="$editingCategoryId ? 'Salvar categoria' : 'Adicionar categoria'" inline />
         </form>
     </section>
 
@@ -45,7 +45,7 @@
             <textarea wire:model="faq.answer" rows="5"></textarea>
             @error('faq.answer') <span class="admin-field-error">{{ $message }}</span> @enderror
         </div>
-        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+        <div class="admin-form-grid">
             <div class="admin-field">
                 <label>Categoria</label>
                 <select wire:model="faq.category">
@@ -54,18 +54,18 @@
                     @endforeach
                 </select>
             </div>
-            <div class="admin-field" style="width:110px">
+            <div class="admin-field">
                 <label>Ordem</label>
                 <input type="number" wire:model="faq.sort_order">
             </div>
-            <div class="admin-field">
-                <label><input type="checkbox" wire:model="faq.active"> Ativa (visível no site)</label>
-            </div>
+        </div>
+        <div class="admin-field">
+            <label><input type="checkbox" wire:model="faq.active"> Ativa (visível no site)</label>
         </div>
         <div class="admin-form-actions">
-            <button type="submit" class="admin-btn admin-btn--primary">{{ $editingId ? 'Salvar pergunta' : 'Adicionar pergunta' }}</button>
             @if ($editingId)<button type="button" wire:click="resetFaq" class="admin-btn">Cancelar</button>@endif
         </div>
+        <x-admin.fab-save :label="$editingId ? 'Salvar pergunta' : 'Adicionar pergunta'" inline />
     </form>
 
     {{-- Lista --}}

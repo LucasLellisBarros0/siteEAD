@@ -6,6 +6,7 @@ namespace App\Livewire\Admin;
 
 use App\Domain\Cms\Repositories\SiteContentRepositoryInterface;
 use App\Domain\Shared\Events\AuditableAction;
+use App\Livewire\Concerns\UsesAdminPaginationView;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -28,9 +29,13 @@ class ResourceManager extends Component
 {
     use WithFileUploads;
     use WithPagination;
+    use UsesAdminPaginationView;
 
     public string $resource;
     public array $config;
+
+    /** The create/edit form is collapsed by default — revealed by the <x-admin.fab-add> button. */
+    public bool $showForm = false;
 
     public ?int $editingId = null;
     public array $form = [];
@@ -148,12 +153,14 @@ class ResourceManager extends Component
     public function create(): void
     {
         $this->resetForm();
+        $this->showForm = true;
     }
 
     public function edit(int $id): void
     {
         $model = $this->config['model']::findOrFail($id);
         $this->editingId = $id;
+        $this->showForm = true;
         $this->form = [];
 
         $this->uploads = [];
@@ -212,6 +219,7 @@ class ResourceManager extends Component
 
         session()->now('flash', ['message' => 'Salvo com sucesso.', 'type' => 'success']);
         $this->resetForm();
+        $this->showForm = false;
     }
 
     /** Quick on/off from the list (legacy "toggle" action on every CRUD screen). */
@@ -262,6 +270,7 @@ class ResourceManager extends Component
     public function cancel(): void
     {
         $this->resetForm();
+        $this->showForm = false;
     }
 
     private function resetForm(): void

@@ -6,7 +6,6 @@ namespace App\Livewire\Admin;
 
 use App\Domain\Cms\Services\HeroBannerService;
 use App\Domain\Cms\Services\PageService;
-use App\Models\AuditLog;
 use App\Models\Faq;
 use App\Models\Manual;
 use App\Models\Meeting;
@@ -36,7 +35,6 @@ class Dashboard extends Component
                 ['label' => 'Reuniões Zoom', 'value' => Meeting::count(), 'icon' => 'bi-camera-video', 'color' => '#2563eb', 'route' => 'admin.zoom.meetings'],
                 ['label' => 'Usuários', 'value' => User::count(), 'icon' => 'bi-people', 'color' => '#475569', 'route' => 'admin.users.index', 'can' => 'manage-users'],
             ],
-            'recentActivity' => AuditLog::query()->latest('created_at')->limit(15)->get(),
         ]);
     }
 }

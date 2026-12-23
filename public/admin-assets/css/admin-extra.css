@@ -63,7 +63,7 @@
 }
 
 .admin-login {
-    min-height: 70vh;
+    min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -86,4 +86,156 @@
 
 .admin-page-title {
     margin-bottom: 20px;
+}
+
+/* Legenda "Alterações não salvas" ao lado do .fab-save fixo (não-inline). */
+.fab-save-dirty-hint {
+    position: fixed;
+    bottom: 48px;
+    right: 96px;
+    z-index: 200;
+    color: #92400e;
+    background: #fef3c7;
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Formulários do admin: label ao lado do input, não empilhado ─────────
+   Antes, .admin-field era `display:grid` de 1 coluna (label em cima, input
+   embaixo), então até um campo minúsculo como "Ordem" ocupava uma linha
+   inteira. Aqui o label vira uma coluna fixa e o conteúdo do campo (input,
+   textarea, preview de imagem, erro…) ocupa a coluna restante, na mesma
+   linha. Combine com .admin-form-grid (já existente) pra colocar vários
+   campos pequenos lado a lado — ver resources/views/livewire/admin/
+   manuals.blade.php e users.blade.php para o padrão de uso. */
+.admin-form .admin-field {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+    gap: 6px 16px;
+}
+
+.admin-form .admin-field > label {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 10px;
+}
+
+/* Checkboxes usam <label><input type="checkbox"> Texto</label> como único
+   filho do campo — não faz sentido espremê-los na coluna do label. */
+.admin-form .admin-field > label:only-child {
+    grid-column: 1 / -1;
+    padding-top: 0;
+}
+
+.admin-form .admin-field > :not(label) {
+    grid-column: 2;
+}
+
+@media (max-width: 980px) {
+    .admin-form .admin-field {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-form .admin-field > label,
+    .admin-form .admin-field > :not(label) {
+        grid-column: 1;
+    }
+}
+
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.admin-pagination [aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.admin-pagination__dots {
+    padding: 0 4px;
+    color: #9ca3af;
+}
+
+/* ── Floating "add" button (FAB) — mesma mecânica do .fab-save (admin.css),
+   em verde, para toda ação de "criar novo X". Ver resources/views/components/
+   admin/fab-add.blade.php e admin/fab-save.blade.php — nenhum botão fab-* deve
+   ser escrito à mão fora desses dois componentes (ou admin/fab-button.blade.php,
+   a base que os dois usam). */
+.fab-add {
+    position: fixed; bottom: 32px; right: 32px; z-index: 200;
+    background: #15803d; color: #fff;
+    border: none; border-radius: 999px;
+    height: 52px; width: 52px; padding: 0 16px;
+    display: flex; align-items: center; justify-content: center; gap: 0;
+    cursor: pointer; overflow: hidden; white-space: nowrap;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .28);
+    transition: width .3s cubic-bezier(.4, 0, .2, 1), gap .3s ease, box-shadow .2s;
+    text-decoration: none;
+}
+.fab-add:hover { width: 220px; gap: 10px; background: #16a34a; box-shadow: 0 10px 32px rgba(0, 0, 0, .36); }
+.fab-add i { font-size: 1.25rem; flex-shrink: 0; }
+.fab-add__text { font-size: .85rem; font-weight: 700; max-width: 0; overflow: hidden; opacity: 0; transition: max-width .3s ease, opacity .2s .08s; }
+.fab-add:hover .fab-add__text { max-width: 190px; opacity: 1; }
+.fab-add--inline {
+    position: relative; bottom: auto; right: auto;
+    height: 40px; width: 40px; box-shadow: 0 4px 14px rgba(0, 0, 0, .2);
+}
+.fab-add--inline i { font-size: 1.05rem; }
+.fab-add--inline:hover { width: 200px; }
+
+/* ── Filtros em grade compacta (ex.: Zoom → Reuniões Agendadas) ──────────
+   6 colunas: 2 campos por linha com span-3, 3 campos por linha com span-2. */
+.admin-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 18px 24px;
+    padding: 16px 20px 18px;
+}
+
+.admin-filter-grid .admin-field {
+    margin-bottom: 0;
+    gap: 3px;
+    /* o rótulo e o campo formam um bloco só: barra lateral à esquerda do bloco */
+    padding-left: 10px;
+    border-left: 3px solid #dbe3f0;
+    transition: border-color .15s;
+}
+
+.admin-filter-grid .admin-field:focus-within {
+    border-left-color: var(--admin-topbar-bg-color, #2563eb);
+}
+
+.admin-filter-grid .admin-field label {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.admin-filter-grid .admin-field:focus-within label {
+    color: #0f172a;
+}
+
+.admin-filter-grid .admin-field input {
+    padding: 8px 10px;
+}
+
+.admin-filter-grid__span-3 { grid-column: span 3; }
+.admin-filter-grid__span-2 { grid-column: span 2; }
+
+@media (max-width: 900px) {
+    .admin-filter-grid__span-3 { grid-column: span 6; }
+    .admin-filter-grid__span-2 { grid-column: span 3; }
+}
+
+@media (max-width: 560px) {
+    .admin-filter-grid__span-2 { grid-column: span 6; }
 }

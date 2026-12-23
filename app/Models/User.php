@@ -75,6 +75,11 @@ class User extends Authenticatable
         return in_array($this->ui_font, self::ALLOWED_FONTS, true) ? $this->ui_font : null;
     }
 
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\AdminResetPassword($token));
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

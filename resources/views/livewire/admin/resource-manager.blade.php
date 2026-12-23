@@ -22,12 +22,15 @@
                     @error("settings.{$sid}") <span class="admin-field-error">{{ $message }}</span> @enderror
                 </div>
             @endforeach
-            <div class="admin-form-actions">
-                <button type="submit" class="admin-btn admin-btn--primary">Salvar configurações</button>
-            </div>
+            <x-admin.fab-save label="Salvar configurações" inline />
         </form>
     @endif
 
+    @unless ($showForm)
+        <x-admin.fab-add :label="$config['add_label'] ?? 'Adicionar novo'" wire:click="create" />
+    @endunless
+
+    @if ($showForm)
     <form wire:submit="save" class="admin-card admin-form" enctype="multipart/form-data" id="resource-form">
         <h2>{{ $editingId ? 'Editar' : 'Novo' }}</h2>
 
@@ -128,12 +131,11 @@
         @endforeach
 
         <div class="admin-form-actions">
-            <button type="submit" class="admin-btn admin-btn--primary" wire:loading.attr="disabled">Salvar</button>
-            @if ($editingId)
-                <button type="button" wire:click="cancel" class="admin-btn">Cancelar</button>
-            @endif
+            <button type="button" wire:click="cancel" class="admin-btn">Cancelar</button>
         </div>
+        <x-admin.fab-save label="Salvar" inline />
     </form>
+    @endif
 
     <div class="admin-table-wrap">
         <table class="admin-table">
@@ -181,18 +183,22 @@
                             <td><span class="admin-badge {{ $item->active ? 'admin-badge--active' : 'admin-badge--inactive' }}">{{ $item->active ? 'Ativo' : 'Inativo' }}</span></td>
                         @endif
                         <td class="admin-table-actions">
-                            <div class="admin-td-actions">
-                                @if ($hasActive)
-                                    <button type="button" wire:click="toggle({{ $item->id }})" class="admin-btn admin-btn--icon {{ $item->active ? 'admin-btn--warning' : 'admin-btn--success' }}" title="{{ $item->active ? 'Desativar' : 'Ativar' }}"><i class="bi {{ $item->active ? 'bi-eye-slash' : 'bi-eye' }}"></i></button>
-                                @endif
-                                @foreach ($flagFields as $field)
-                                    @if (($field['exclusive'] ?? false) && !$item->{$field['name']})
-                                        <button type="button" wire:click="markExclusive('{{ $field['name'] }}', {{ $item->id }})" class="admin-btn admin-btn--icon admin-btn--warning" title="{{ $field['exclusive_title'] ?? $field['label'] }}"><i class="bi {{ $field['list_icons'][0] }}"></i></button>
+                            <x-admin.row-actions
+                                edit-click="edit({{ $item->id }})"
+                                delete-click="delete({{ $item->id }})"
+                                scroll-to="resource-form"
+                            >
+                                <x-slot:before>
+                                    @if ($hasActive)
+                                        <button type="button" wire:click="toggle({{ $item->id }})" class="admin-btn admin-btn--icon {{ $item->active ? 'admin-btn--warning' : 'admin-btn--success' }}" title="{{ $item->active ? 'Desativar' : 'Ativar' }}"><i class="bi {{ $item->active ? 'bi-eye-slash' : 'bi-eye' }}"></i></button>
                                     @endif
-                                @endforeach
-                                <button type="button" wire:click="edit({{ $item->id }})" onclick="document.getElementById('resource-form').scrollIntoView({behavior:'smooth'})" class="admin-btn admin-btn--icon admin-btn--primary" title="Editar"><i class="bi bi-pencil-square"></i></button>
-                                <button type="button" wire:click="delete({{ $item->id }})" wire:confirm="Remover este registro? Esta ação não pode ser desfeita." class="admin-btn admin-btn--icon admin-btn--danger" title="Excluir"><i class="bi bi-trash"></i></button>
-                            </div>
+                                    @foreach ($flagFields as $field)
+                                        @if (($field['exclusive'] ?? false) && !$item->{$field['name']})
+                                            <button type="button" wire:click="markExclusive('{{ $field['name'] }}', {{ $item->id }})" class="admin-btn admin-btn--icon admin-btn--warning" title="{{ $field['exclusive_title'] ?? $field['label'] }}"><i class="bi {{ $field['list_icons'][0] }}"></i></button>
+                                        @endif
+                                    @endforeach
+                                </x-slot:before>
+                            </x-admin.row-actions>
                         </td>
                     </tr>
                 @empty

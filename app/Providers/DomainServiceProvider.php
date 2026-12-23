@@ -39,5 +39,12 @@ class DomainServiceProvider extends ServiceProvider
         Gate::define('manage-backups', fn ($user) => $user->role === 'admin');
         // Custom <head>/<body> HTML and CSS run on every public page — admin only.
         Gate::define('manage-custom-code', fn ($user) => $user->role === 'admin');
+        // Audit log + cache clearing — operational/sensitive, admin only.
+        Gate::define('manage-system', fn ($user) => $user->role === 'admin');
+
+        // NB: every paginated admin screen uses Livewire's WithPagination, which
+        // re-applies its own default view around each render — setting
+        // Paginator::defaultView() here would have no effect on them. See
+        // App\Livewire\Concerns\UsesAdminPaginationView instead.
     }
 }

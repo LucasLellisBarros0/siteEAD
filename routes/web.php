@@ -6,6 +6,7 @@ use App\Livewire\Admin\Banners;
 use App\Livewire\Admin\Dashboard;
 use App\Livewire\Admin\Profile;
 use App\Livewire\Admin\Login;
+use App\Livewire\Admin\Logs;
 use App\Livewire\Admin\Manuals as AdminManuals;
 use App\Livewire\Admin\ResourceManager;
 use App\Livewire\Admin\Settings;
@@ -53,6 +54,8 @@ Route::get('/custom-style', function (\App\Domain\Cms\Services\CustomCodeService
 // ── Admin: login/logout ──────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/admin/login', Login::class)->name('admin.login');
+    Route::get('/admin/esqueci-senha', \App\Livewire\Admin\ForgotPassword::class)->name('admin.password.request');
+    Route::get('/admin/redefinir-senha/{token}', \App\Livewire\Admin\ResetPassword::class)->name('admin.password.reset');
 });
 
 Route::post('/admin/logout', function () {
@@ -90,6 +93,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
 
     Route::get('/manuals', AdminManuals::class)->name('admin.manuals.index');
     Route::get('/settings', Settings::class)->name('admin.settings.edit');
+    Route::get('/logs', Logs::class)->name('admin.logs.index');
     Route::get('/backup', Backup::class)->name('admin.backup.index');
 
     // Módulo Zoom

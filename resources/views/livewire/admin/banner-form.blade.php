@@ -94,9 +94,6 @@
             <a class="admin-btn admin-btn--secondary" href="{{ route('admin.banners.index') }}">Cancelar</a>
         </div>
 
-        <button type="submit" class="fab-save" title="Salvar" wire:loading.attr="disabled">
-            <i class="bi bi-floppy2-fill"></i>
-            <span class="fab-save__text">{{ $bannerId ? 'Salvar alterações' : 'Criar banner' }}</span>
-        </button>
+        <x-admin.fab-save :label="$bannerId ? 'Salvar alterações' : 'Criar banner'" />
     </form>
 </div>

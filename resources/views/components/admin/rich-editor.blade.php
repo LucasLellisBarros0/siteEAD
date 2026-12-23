@@ -5,11 +5,33 @@
     Content syncs to Livewire (deferred) on every change; images/PDFs go to
     route('admin.editor.upload'). wire:ignore keeps Livewire from clobbering the
     editor DOM; Alpine's destroy() removes the instance when the field leaves the page.
+
+    TinyMCE's own script is loaded lazily, right here, the first time any editor on the
+    page actually mounts — not from the admin layout's <head> (every admin page used to
+    pay for a ~500KB+ blocking CDN script even when it had no rich editor at all). A
+    shared window-level promise avoids loading it twice if several editors appear.
 --}}
 <div wire:ignore
      x-data="{
         editor: null,
+        loadTinyMCE() {
+            if (window.tinymce) return Promise.resolve();
+            if (!window.__tinymceLoading) {
+                window.__tinymceLoading = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/tinymce@7.6.1/tinymce.min.js';
+                    script.referrerPolicy = 'origin';
+                    script.onload = resolve;
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                });
+            }
+            return window.__tinymceLoading;
+        },
         init() {
+            this.loadTinyMCE().then(() => this.initEditor());
+        },
+        initEditor() {
             const upload = (file) => {
                 const fd = new FormData();
                 fd.append('file', file, file.name);

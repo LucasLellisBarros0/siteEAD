@@ -76,8 +76,6 @@
             <label>Conteúdo (painel da direita)</label>
             <x-admin.rich-editor model="content_html" :value="$content_html" />
         </div>
-        <button type="submit" class="fab-save" title="Salvar" wire:loading.attr="disabled">
-            <i class="bi bi-floppy2-fill"></i><span class="fab-save__text">Salvar conteúdo</span>
-        </button>
+        <x-admin.fab-save label="Salvar conteúdo" />
     </form>
 </div>

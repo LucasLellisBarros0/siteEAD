@@ -63,9 +63,9 @@
         <small style="opacity:.6">Pré-visualização. Sem a cor 1 o painel usa o visual padrão.</small>
 
         <div class="admin-form-actions">
-            <button type="submit" class="admin-btn admin-btn--primary">Salvar tema</button>
             <button type="button" wire:click="resetTheme" class="admin-btn">Restaurar padrão</button>
         </div>
+        <x-admin.fab-save label="Salvar tema" inline />
     </form>
 
     <form wire:submit="savePassword" class="admin-card admin-form">
@@ -84,8 +84,6 @@
             <label>Confirmar nova senha</label>
             <input type="password" wire:model="password_confirmation" autocomplete="new-password">
         </div>
-        <div class="admin-form-actions">
-            <button type="submit" class="admin-btn admin-btn--primary">Alterar senha</button>
-        </div>
+        <x-admin.fab-save label="Alterar senha" inline />
     </form>
 </div>

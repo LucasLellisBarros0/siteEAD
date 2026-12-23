@@ -5,7 +5,9 @@
     <section class="admin-panel">
         <div class="admin-panel__header">
             <h2>Páginas web ({{ count($pages) }})</h2>
-            <button type="button" wire:click="create" class="admin-btn admin-btn--success">Nova página</button>
+            @unless ($showForm)
+                <x-admin.fab-add label="Adicionar página" inline wire:click="create" />
+            @endunless
         </div>
         @if ($pages === [])
             <p style="opacity:.6">Nenhuma página cadastrada ainda.</p>
@@ -25,12 +27,16 @@
                                 <td><code>/page/{{ $pageSlug }}</code></td>
                                 <td><small>{{ ($page['show_nav'] ?? true) ? 'Navbar' : '—' }} / {{ ($page['show_footer'] ?? true) ? 'Footer' : '—' }}</small></td>
                                 <td class="admin-table-actions">
-                                    <div class="admin-td-actions">
-                                        <a class="admin-btn admin-btn--icon admin-btn--secondary" href="{{ route('page.show', $pageSlug) }}" target="_blank" rel="noopener" title="Ver página"><i class="bi bi-eye-fill"></i></a>
-                                        <button type="button" wire:click="edit('{{ $pageSlug }}')" class="admin-btn admin-btn--icon admin-btn--primary" title="Editar"><i class="bi bi-pencil-square"></i></button>
-                                        <button type="button" wire:click="delete('{{ $pageSlug }}')" wire:confirm="Excluir a página '{{ $page['title'] ?? $pageSlug }}'? Links para /page/{{ $pageSlug }} deixarão de funcionar."
-                                                class="admin-btn admin-btn--icon admin-btn--danger" title="Excluir"><i class="bi bi-trash"></i></button>
-                                    </div>
+                                    <x-admin.row-actions
+                                        edit-click="edit('{{ $pageSlug }}')"
+                                        delete-click="delete('{{ $pageSlug }}')"
+                                        delete-confirm="Excluir a página '{{ $page['title'] ?? $pageSlug }}'? Links para /page/{{ $pageSlug }} deixarão de funcionar."
+                                        scroll-to="page-form"
+                                    >
+                                        <x-slot:before>
+                                            <a class="admin-btn admin-btn--icon admin-btn--secondary" href="{{ route('page.show', $pageSlug) }}" target="_blank" rel="noopener" title="Ver página"><i class="bi bi-eye-fill"></i></a>
+                                        </x-slot:before>
+                                    </x-admin.row-actions>
                                 </td>
                             </tr>
                         @endforeach
@@ -40,9 +46,11 @@
         @endif
     </section>
 
+    @if ($showForm)
     <section class="admin-panel">
         <div class="admin-panel__header">
             <h2>{!! $editing ? 'Editando: <em>' . e($form['title'] ?: $editing) . '</em>' : 'Nova Página Web' !!}</h2>
+            <button type="button" wire:click="closeForm" class="admin-btn admin-btn--secondary">Fechar</button>
         </div>
 
         <form wire:submit="save" id="page-form">
@@ -87,10 +95,8 @@
                 </div>
             @endif
 
-            <button type="submit" class="fab-save" title="Salvar página" wire:loading.attr="disabled">
-                <i class="bi bi-floppy2-fill"></i>
-                <span class="fab-save__text">Salvar Página</span>
-            </button>
+            <x-admin.fab-save label="Salvar Página" />
         </form>
     </section>
+    @endif
 </div>

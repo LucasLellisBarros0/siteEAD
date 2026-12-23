@@ -1,10 +1,12 @@
-<div>
+{{-- As abas são só do navegador (Alpine): trocar de aba não faz requisição ao servidor.
+     $wire.$entangle('tab') (sem .live) apenas guarda a aba atual para o próximo envio. --}}
+<div x-data="{ tab: $wire.$entangle('tab') }">
     <h1 class="admin-page-title">Conteúdo do Site</h1>
     @include('admin.partials.flash')
 
     <div class="admin-form-actions" style="margin-bottom:1rem">
         @foreach (\App\Livewire\Admin\SiteContentEditor::TABS as $key => $label)
-            <button type="button" wire:click="setTab('{{ $key }}')" class="admin-btn {{ $tab === $key ? 'admin-btn--primary' : '' }}">{{ $label }}</button>
+            <button type="button" x-on:click="tab = '{{ $key }}'" class="admin-btn" x-bind:class="{ 'admin-btn--primary': tab === '{{ $key }}' }">{{ $label }}</button>
         @endforeach
     </div>
 
@@ -15,7 +17,7 @@
     <form wire:submit="save">
 
         {{-- ════════════════ Identidade e banners ════════════════ --}}
-        <div @class(['admin-tab-panel']) @if ($tab !== 'identity') hidden @endif>
+        <div class="admin-tab-panel" x-show="tab === 'identity'" @if ($tab !== 'identity') style="display:none" @endif>
             <div class="admin-card admin-form">
                 <h2>Identidade</h2>
                 <div class="admin-field">
@@ -78,7 +80,7 @@
         </div>
 
         {{-- ════════════════ Menus e rodapé ════════════════ --}}
-        <div @if ($tab !== 'menus') hidden @endif>
+        <div x-show="tab === 'menus'" @if ($tab !== 'menus') style="display:none" @endif>
             <div class="admin-card admin-form">
                 <h2>Cabeçalho</h2>
                 @include('livewire.admin.partials.link-list', ['path' => 'site.top_links', 'title' => 'Barra superior (telefones, links rápidos)', 'items' => $content['site']['top_links'] ?? [], 'withIcon' => true])
@@ -149,7 +151,7 @@
             <div class="admin-card admin-form">
                 <h2>QR Code e-MEC</h2>
                 @include('livewire.admin.partials.named-upload', ['key' => 'emec_qr'])
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+                <div class="admin-form-grid">
                     <div class="admin-field">
                         <label>Legenda</label>
                         <input type="text" wire:model="content.site.emec_qr_label" placeholder="Consulta e-MEC">
@@ -199,7 +201,7 @@
         </div>
 
         {{-- ════════════════ Seções da home ════════════════ --}}
-        <div @if ($tab !== 'sections') hidden @endif>
+        <div x-show="tab === 'sections'" @if ($tab !== 'sections') style="display:none" @endif>
             <div class="admin-card admin-form">
                 <h2>Por que ser Univag</h2>
                 <div class="admin-field">
@@ -313,7 +315,7 @@
         </div>
 
         {{-- ════════════════ Avisos e código ════════════════ --}}
-        <div @if ($tab !== 'notices') hidden @endif>
+        <div x-show="tab === 'notices'" @if ($tab !== 'notices') style="display:none" @endif>
             <div class="admin-card admin-form">
                 <h2>Aviso de cookies</h2>
                 <div class="admin-field">
@@ -325,7 +327,7 @@
                     <textarea wire:model="content.site.cookie_banner.text" rows="3" placeholder="Usamos cookies para melhorar sua experiência..."></textarea>
                     @error('content.site.cookie_banner.text') <span class="admin-field-error">{{ $message }}</span> @enderror
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+                <div class="admin-form-grid admin-form-grid--3">
                     <div class="admin-field">
                         <label>Texto do botão</label>
                         <input type="text" wire:model="content.site.cookie_banner.button_text" placeholder="Prosseguir">
@@ -367,9 +369,7 @@
             @endif
         </div>
 
-        <div class="admin-form-actions" style="position:sticky;bottom:0;background:#fff;padding:.75rem 0;border-top:1px solid #e5e7eb">
-            <button type="submit" class="admin-btn admin-btn--primary" wire:loading.attr="disabled">Salvar tudo</button>
-            <span wire:dirty><small>Alterações não salvas</small></span>
-        </div>
+        <span wire:dirty class="fab-save-dirty-hint"><small>Alterações não salvas</small></span>
+        <x-admin.fab-save label="Salvar tudo" />
     </form>
 </div>

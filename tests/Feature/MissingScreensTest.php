@@ -36,7 +36,7 @@ class MissingScreensTest extends TestCase
 
     public function test_admin_screens_render(): void
     {
-        $this->get(route('admin.pages.index'))->assertOk()->assertSee('Nova Página Web');
+        $this->get(route('admin.pages.index'))->assertOk()->assertSee('Páginas web');
         $this->get(route('admin.sobre.edit'))->assertOk()->assertSee('Slides do Painel Lateral');
         $this->get(route('admin.ava-guide.edit'))->assertOk()->assertSee('Passos');
         $this->get(route('admin.nivelamento.index'))->assertOk()->assertSee('Topo da página /nivelamento');

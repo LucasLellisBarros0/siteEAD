@@ -11,8 +11,8 @@
     <section class="admin-panel">
         <div class="admin-panel__header">
             <h2>Lista de banners</h2>
-            <a class="admin-btn admin-btn--success" href="{{ route('admin.banners.create') }}">Adicionar banner</a>
         </div>
+        <x-admin.fab-add label="Adicionar banner" href="{{ route('admin.banners.create') }}" />
         <p style="margin:0 0 12px;font-size:.85rem;opacity:.7">
             Cada banner tem duas artes: <strong>desktop</strong> (telas &gt; 768px, 1920×600px) e <strong>mobile</strong>
             (telas ≤ 768px, 1080×1350px). Sem a arte mobile, a desktop é exibida em todos os dispositivos.

@@ -13,25 +13,4 @@
             </a>
         @endforeach
     </div>
-
-    <div class="admin-card">
-        <h2>Atividade recente</h2>
-        <table class="admin-table">
-            <thead>
-                <tr><th>Quando</th><th>Evento</th><th>Usuário</th><th>Descrição</th></tr>
-            </thead>
-            <tbody>
-                @forelse ($recentActivity as $log)
-                    <tr>
-                        <td>{{ $log->created_at->format('d/m/Y H:i') }}</td>
-                        <td>{{ $log->event_type }}</td>
-                        <td>{{ $log->user ?? '—' }}</td>
-                        <td>{{ $log->description }}</td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4">Nenhum evento registrado ainda.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
 </div>

@@ -43,6 +43,7 @@ class NewsTest extends TestCase
         $this->travelTo('2026-11-05 10:00');
 
         Livewire::test(ResourceManager::class, ['resource' => 'news'])
+            ->call('create')
             ->assertSet('form.published_at', '2026-11-05')
             ->assertSee('Conteúdo da notícia')
             ->set('form.title', 'Laboratório novo')

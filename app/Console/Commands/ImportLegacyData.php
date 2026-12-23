@@ -72,7 +72,11 @@ class ImportLegacyData extends Command
     {
         $only = $this->option('only') ? explode(',', (string) $this->option('only')) : $this->steps;
 
-        if (!$this->legacyConnectionWorks('legacy')) {
+        // A base do CMS só é necessária se algum passo que não seja o do Zoom foi pedido
+        // (permite `--only=zoom_meetings` sem acesso ao univag_cms).
+        $needsCms = array_diff($only, ['zoom_meetings']) !== [];
+
+        if ($needsCms && !$this->legacyConnectionWorks('legacy')) {
             $this->error('Não foi possível conectar à base legada "univag_cms" (ver LEGACY_DB_* no .env).');
 
             return self::FAILURE;

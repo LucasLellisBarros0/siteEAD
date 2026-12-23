@@ -72,20 +72,25 @@
                 <input type="color" wire:model="categoryColor" style="width:48px;height:36px;padding:2px">
                 @error('categoryColor') <span class="admin-field-error">{{ $message }}</span> @enderror
             </div>
-            <button type="submit" class="admin-btn admin-btn--primary">{{ $editingCategoryId ? 'Salvar' : 'Adicionar' }}</button>
             @if ($editingCategoryId)<button type="button" wire:click="resetCategory" class="admin-btn">Cancelar</button>@endif
+            <x-admin.fab-save :label="$editingCategoryId ? 'Salvar categoria' : 'Adicionar categoria'" inline />
         </form>
     </section>
 
     {{-- Evento (form) --}}
+    @unless ($showEventForm)
+        <x-admin.fab-add label="Novo evento" wire:click="newEvent" />
+    @endunless
+
+    @if ($showEventForm)
     <form wire:submit="saveEvent" class="admin-panel admin-form" style="margin-bottom:20px" id="event-form">
         <div class="admin-panel__header"><h2>{{ $editingEventId ? 'Editar evento' : 'Novo evento' }}</h2></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
-            <div class="admin-field" style="grid-column:1/-1">
-                <label>Título</label>
-                <input type="text" wire:model="event.title">
-                @error('event.title') <span class="admin-field-error">{{ $message }}</span> @enderror
-            </div>
+        <div class="admin-field">
+            <label>Título</label>
+            <input type="text" wire:model="event.title">
+            @error('event.title') <span class="admin-field-error">{{ $message }}</span> @enderror
+        </div>
+        <div class="admin-form-grid">
             <div class="admin-field">
                 <label>Data inicial</label>
                 <input type="date" wire:model="event.date_start">
@@ -96,6 +101,8 @@
                 <input type="date" wire:model="event.date_end">
                 @error('event.date_end') <span class="admin-field-error">{{ $message }}</span> @enderror
             </div>
+        </div>
+        <div class="admin-form-grid">
             <div class="admin-field">
                 <label>Categoria</label>
                 <select wire:model="event.category">
@@ -105,19 +112,20 @@
                 </select>
                 @error('event.category') <span class="admin-field-error">{{ $message }}</span> @enderror
             </div>
-            <div class="admin-field" style="display:flex;align-items:flex-end">
+            <div class="admin-field">
                 <label><input type="checkbox" wire:model="event.active"> Ativo (visível no site)</label>
             </div>
-            <div class="admin-field" style="grid-column:1/-1">
-                <label>Descrição</label>
-                <textarea wire:model="event.description" rows="3"></textarea>
-            </div>
+        </div>
+        <div class="admin-field">
+            <label>Descrição</label>
+            <textarea wire:model="event.description" rows="3"></textarea>
         </div>
         <div class="admin-form-actions">
-            <button type="submit" class="admin-btn admin-btn--primary">{{ $editingEventId ? 'Salvar evento' : 'Adicionar evento' }}</button>
-            @if ($editingEventId)<button type="button" wire:click="resetEvent" class="admin-btn">Cancelar</button>@endif
+            <button type="button" wire:click="cancelEvent" class="admin-btn">Cancelar</button>
         </div>
+        <x-admin.fab-save :label="$editingEventId ? 'Salvar evento' : 'Adicionar evento'" inline />
     </form>
+    @endif
 
     {{-- Legenda + apagar todos --}}
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center">
@@ -162,11 +170,14 @@
                             <td><span style="padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;background:{{ $color }}22;color:{{ $color }}">{{ $cat?->name ?? 'Outros' }}</span></td>
                             <td><span class="admin-badge {{ $ev->active ? 'admin-badge--active' : 'admin-badge--inactive' }}">{{ $ev->active ? 'Ativo' : 'Inativo' }}</span></td>
                             <td class="admin-table-actions">
-                                <div class="admin-td-actions">
-                                    <button type="button" wire:click="toggleEvent({{ $ev->id }})" class="admin-btn admin-btn--icon {{ $ev->active ? 'admin-btn--warning' : 'admin-btn--success' }}" title="{{ $ev->active ? 'Desativar' : 'Ativar' }}"><i class="bi {{ $ev->active ? 'bi-eye-slash' : 'bi-eye' }}"></i></button>
-                                    <button type="button" wire:click="editEvent({{ $ev->id }})" onclick="document.getElementById('event-form').scrollIntoView({behavior:'smooth'})" class="admin-btn admin-btn--icon admin-btn--primary" title="Editar"><i class="bi bi-pencil-square"></i></button>
-                                    <button type="button" wire:click="deleteEvent({{ $ev->id }})" wire:confirm="Excluir o evento '{{ $ev->title }}'?" class="admin-btn admin-btn--icon admin-btn--danger" title="Excluir"><i class="bi bi-trash"></i></button>
-                                </div>
+                                <x-admin.row-actions
+                                    toggle-click="toggleEvent({{ $ev->id }})"
+                                    :active="$ev->active"
+                                    edit-click="editEvent({{ $ev->id }})"
+                                    delete-click="deleteEvent({{ $ev->id }})"
+                                    delete-confirm="Excluir o evento '{{ $ev->title }}'?"
+                                    scroll-to="event-form"
+                                />
                             </td>
                         </tr>
                     @endforeach

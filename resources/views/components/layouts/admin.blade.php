@@ -32,6 +32,7 @@
             ['label' => 'Criação em massa', 'route' => 'admin.zoom.bulk'],
         ]],
         ['label' => 'Configurações', 'icon' => 'bi-gear', 'route' => 'admin.settings.edit'],
+        ['label' => 'Logs', 'icon' => 'bi-journal-text', 'route' => 'admin.logs.index', 'can' => 'manage-system'],
     ];
 
     $allowed = fn (array $item) => !isset($item['can']) || $user?->can($item['can']);
@@ -55,8 +56,10 @@
     <link rel="stylesheet" href="{{ asset('admin-assets/css/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('admin-assets/css/admin-extra.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
-    {{-- TinyMCE 7 (GPL, self-hosted build via CDN) for <x-admin.rich-editor>; loaded up-front so editors that appear after a Livewire update can init. --}}
-    <script src="https://cdn.jsdelivr.net/npm/tinymce@7.6.1/tinymce.min.js" referrerpolicy="origin"></script>
+    {{-- TinyMCE 7 (GPL, CDN) for <x-admin.rich-editor> is now lazy-loaded by that component itself
+         on first use (see its loadTinyMCE()) — it used to load here on every single admin page,
+         even ones with no rich editor at all (Dashboard, Usuários, Calendário, Zoom...), which was
+         a real, measurable chunk of every admin page's load time (~500KB+ blocking <head> script). --}}
     <style>[x-cloak]{display:none !important}</style>
     {{-- Per-user theme (legacy header.php): gradient on the topbar / table headers + optional Google font. --}}
     @if ($grad = $user?->themeGradient())

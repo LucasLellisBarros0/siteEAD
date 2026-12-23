@@ -6,8 +6,10 @@ namespace Tests\Feature;
 
 use App\Domain\Cms\Services\BackupService;
 use App\Livewire\Admin\Backup;
+use App\Livewire\Admin\Logs;
 use App\Livewire\Admin\Manuals;
 use App\Livewire\Admin\Settings;
+use App\Models\AuditLog;
 use App\Models\Manual;
 use App\Models\ManualCategory;
 use App\Models\ManualPageConfig;
@@ -94,6 +96,32 @@ class AdminManualsSettingsBackupTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertTrue(Hash::check('novaSenha123', $user->fresh()->password));
+    }
+
+    public function test_only_admin_can_clear_caches(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'editor']));
+        Livewire::test(Settings::class)->call('clearCaches')->assertStatus(403);
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Livewire::test(Settings::class)->call('clearCaches')->assertHasNoErrors()->assertOk();
+    }
+
+    public function test_logs_page_lists_and_filters_events(): void
+    {
+        AuditLog::create(['event_type' => 'login_success', 'severity' => 'info', 'user' => 'ana', 'description' => 'Login realizado']);
+        AuditLog::create(['event_type' => 'login_blocked', 'severity' => 'warning', 'user' => 'bob', 'description' => 'Rate limit atingido']);
+
+        $this->actingAs(User::factory()->create(['role' => 'editor']));
+        Livewire::test(Logs::class)->assertStatus(403);
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Livewire::test(Logs::class)
+            ->assertSee('login_success')
+            ->assertSee('login_blocked')
+            ->set('severity', 'warning')
+            ->assertSee('login_blocked')
+            ->assertDontSee('login_success');
     }
 
     public function test_backup_download_returns_zip(): void

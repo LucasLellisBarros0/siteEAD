@@ -14,6 +14,9 @@ use Livewire\Component;
 #[Layout('components.layouts.admin')]
 class Users extends Component
 {
+    /** The create/edit form is collapsed by default — revealed by the <x-admin.fab-add> button. */
+    public bool $showForm = false;
+
     public ?int $editingId = null;
     public string $username = '';
     public string $name = '';
@@ -39,6 +42,7 @@ class Users extends Component
         $this->resetValidation();
         $this->role = 'editor';
         $this->active = true;
+        $this->showForm = true;
     }
 
     public function edit(int $id): void
@@ -51,6 +55,14 @@ class Users extends Component
         $this->password = '';
         $this->role = $user->role;
         $this->active = $user->active;
+        $this->showForm = true;
+    }
+
+    /** Resets the form and hides it again — distinct from create(), which resets it but keeps it open. */
+    public function cancel(): void
+    {
+        $this->create();
+        $this->showForm = false;
     }
 
     public function save(): void
@@ -102,6 +114,7 @@ class Users extends Component
         }
         session()->now('flash', ['message' => 'Usuário salvo com sucesso.', 'type' => 'success']);
         $this->create();
+        $this->showForm = false;
     }
 
     public function delete(int $id): void

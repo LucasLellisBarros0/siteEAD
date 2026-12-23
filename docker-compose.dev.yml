@@ -7,12 +7,14 @@ services:
     environment:
       - APP_ENV=local
       - APP_DEBUG=true
+    volumes:
+      - ./docker/php/opcache.dev.ini:/usr/local/etc/php/conf.d/zz-opcache-dev.ini:ro
 
   nginx:
     ports:
       - "8080:80"
     networks:
-      - univag_network
+      - univagead_network
     labels: []
 
   mysql:
@@ -24,11 +26,21 @@ services:
     ports:
       - "6379:6379"
 
+  # SMTP falso para dev: o app envia para mailpit:1025 e os e-mails aparecem em http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: univagead_mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+    networks:
+      - univagead_network
+
   phpmyadmin:
     ports:
       - "8081:80"
     networks:
-      - univag_network
+      - univagead_network
     labels: []
 
 networks:

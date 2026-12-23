@@ -2,6 +2,8 @@
     <form wire:submit="login" class="admin-login__form">
         <h1>CMS UNIVAG EAD</h1>
 
+        @include('admin.partials.flash')
+
         <div class="admin-field">
             <label>Usuário ou e-mail</label>
             <input type="text" wire:model="identifier" autofocus autocomplete="username" placeholder="email@dominio.com ou admin">
@@ -18,6 +20,8 @@
             </div>
             @error('password') <span class="admin-field-error">{{ $message }}</span> @enderror
         </div>
+
+        <p><a href="{{ route('admin.password.request') }}">Esqueci minha senha</a></p>
 
         <div class="admin-actions-row">
             <button type="submit" class="admin-btn admin-btn--primary" wire:loading.attr="disabled">Entrar</button>

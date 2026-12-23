@@ -34,6 +34,9 @@ class Calendar extends Component
     public string $categoryName = '';
     public string $categoryColor = '#6366f1';
 
+    /** The event form is collapsed by default — revealed by the <x-admin.fab-add> button. */
+    public bool $showEventForm = false;
+
     public ?int $editingEventId = null;
     public array $event = [];
 
@@ -124,6 +127,13 @@ class Calendar extends Component
 
     // ── Events ───────────────────────────────────────────────────────────
 
+    /** Opens the (collapsed-by-default) event form empty — bound to <x-admin.fab-add>. */
+    public function newEvent(): void
+    {
+        $this->resetEvent();
+        $this->showEventForm = true;
+    }
+
     public function editEvent(int $id): void
     {
         $e = CalendarEvent::findOrFail($id);
@@ -136,6 +146,14 @@ class Calendar extends Component
             'category' => $e->category,
             'active' => $e->active,
         ];
+        $this->showEventForm = true;
+    }
+
+    /** Resets the form and hides it again — distinct from newEvent(), which resets it but keeps it open. */
+    public function cancelEvent(): void
+    {
+        $this->resetEvent();
+        $this->showEventForm = false;
     }
 
     public function saveEvent(): void
@@ -168,6 +186,7 @@ class Calendar extends Component
         AuditableAction::dispatch('calendar.event_saved', description: "Evento '{$attributes['title']}' salvo");
         $this->flash($this->editingEventId ? 'Evento atualizado.' : 'Evento adicionado.');
         $this->resetEvent();
+        $this->showEventForm = false;
     }
 
     public function toggleEvent(int $id): void
@@ -183,6 +202,7 @@ class Calendar extends Component
         $this->flash('Evento excluído.');
         if ($this->editingEventId === $id) {
             $this->resetEvent();
+            $this->showEventForm = false;
         }
     }
 
@@ -203,6 +223,7 @@ class Calendar extends Component
         AuditableAction::dispatch('calendar.all_deleted', 'warning', description: "Todos os eventos do calendário excluídos ({$count})");
         $this->flash("{$count} evento(s) excluído(s).");
         $this->resetEvent();
+        $this->showEventForm = false;
     }
 
     public function resetEvent(): void

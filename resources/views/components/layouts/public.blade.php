@@ -18,6 +18,7 @@
     @endif
     <link rel="stylesheet" href="{{ asset('assets/css/site.css') }}?v=3">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+    @stack('styles')
     @if ($bgColor && strtolower($bgColor) !== '#ffffff')
         <style>body { background: {{ $bgColor }} !important; }</style>
     @endif

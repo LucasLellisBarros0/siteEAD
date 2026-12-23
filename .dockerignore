@@ -12,3 +12,4 @@ storage/framework/views/*
 !.env.example
 *.md
 .phpunit.cache
+public/storage

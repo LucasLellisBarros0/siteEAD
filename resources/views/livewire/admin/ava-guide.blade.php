@@ -26,7 +26,7 @@
         <section class="admin-panel">
             <div class="admin-panel__header">
                 <h2>Passos</h2>
-                <button type="button" wire:click="addStep" class="admin-btn admin-btn--success admin-btn--sm"><i class="bi bi-plus-circle"></i> Adicionar Passo</button>
+                <x-admin.fab-add label="Adicionar Passo" inline wire:click="addStep" />
             </div>
 
             @forelse ($steps as $i => $step)
@@ -85,8 +85,6 @@
             @endforelse
         </section>
 
-        <button type="submit" class="fab-save" title="Salvar" wire:loading.attr="disabled">
-            <i class="bi bi-floppy2-fill"></i><span class="fab-save__text">Salvar guia</span>
-        </button>
+        <x-admin.fab-save label="Salvar guia" />
     </form>
 </div>

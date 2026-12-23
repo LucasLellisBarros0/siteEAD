@@ -8,6 +8,7 @@ use App\Domain\Zoom\Exceptions\ZoomApiException;
 use App\Domain\Zoom\Jobs\BackfillZoomMeetingsJob;
 use App\Domain\Zoom\Repositories\MeetingRepositoryInterface;
 use App\Domain\Zoom\Services\ZoomClient;
+use App\Livewire\Concerns\UsesAdminPaginationView;
 use App\Models\Meeting;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -18,6 +19,7 @@ use Livewire\WithPagination;
 class MeetingsPanel extends Component
 {
     use WithPagination;
+    use UsesAdminPaginationView;
 
     public string $hostEmail = '';
     public string $altHostEmail = '';
@@ -90,8 +92,14 @@ class MeetingsPanel extends Component
         session()->now('flash', ['message' => 'Reunião excluída.', 'type' => 'success']);
     }
 
-    public function startBackfill(): void
+    public function startBackfill(ZoomClient $zoomClient): void
     {
+        if (!$zoomClient->isConfigured()) {
+            session()->now('flash', ['message' => 'Credenciais do Zoom ausentes. Configure ZOOM_ACCOUNT_ID, ZOOM_CLIENT_ID e ZOOM_CLIENT_SECRET no .env e reinicie os containers.', 'type' => 'error']);
+
+            return;
+        }
+
         if (BackfillZoomMeetingsJob::status()['running'] ?? false) {
             session()->now('flash', ['message' => 'Já existe uma atualização em andamento.', 'type' => 'error']);
 

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Livewire\Admin;
 
 use App\Domain\Shared\Events\AuditableAction;
+use App\Models\AuditLog;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Layout;
@@ -25,7 +28,42 @@ class Settings extends Component
 
     public function render()
     {
-        return view('livewire.admin.settings', ['info' => $this->serverInfo()]);
+        return view('livewire.admin.settings', [
+            'info' => $this->serverInfo(),
+            'logs' => Gate::allows('manage-system') ? AuditLog::query()->latest('created_at')->limit(50)->get() : collect(),
+        ]);
+    }
+
+    /**
+     * Clears every framework cache (config/route/view/cache) — moved here from the
+     * dashboard's "Atividade recente" page so admins have one button to force the
+     * app to pick up a change, in both local dev and production. In production
+     * config/routes are cached (see docker/entrypoint.sh), so clearing without
+     * rebuilding would leave every request slower until the next deploy — this
+     * re-runs `optimize` right after, there only, to restore that.
+     *
+     * Also resets OPcache's compiled-bytecode cache. opcache.validate_timestamps
+     * is off (docker/php/opcache.ini) so PHP no longer re-checks file mtimes on
+     * its own (that per-request check was itself a real cost) — this button is
+     * now the only way a code change (ours or a deploy) gets picked up.
+     * opcache_reset() clears the shared-memory cache for every PHP-FPM worker
+     * at once, not just the one handling this request.
+     */
+    public function clearCaches(): void
+    {
+        Gate::authorize('manage-system');
+
+        Artisan::call('optimize:clear');
+        if (app()->environment('production')) {
+            Artisan::call('optimize');
+        }
+
+        if (function_exists('opcache_reset')) {
+            opcache_reset();
+        }
+
+        AuditableAction::dispatch('caches_cleared', description: 'Caches do sistema limpos a partir do painel');
+        session()->now('flash', ['message' => 'Caches limpos com sucesso.', 'type' => 'success']);
     }
 
     public function changePassword(): void

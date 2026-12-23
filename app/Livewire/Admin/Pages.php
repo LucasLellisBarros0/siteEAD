@@ -22,11 +22,17 @@ class Pages extends Component
     public string $slug = '';
     public bool $slugTouched = false;
 
+    /** The editor is collapsed by default — revealed by the <x-admin.fab-add> button
+     *  (or automatically when the URL already points at a page, e.g. a bookmarked ?edit=). */
+    public bool $showForm = false;
+
     /** Bumped on every load so the rich editor re-initializes with the new content. */
     public int $editorKey = 0;
 
     public function mount(PageService $pages): void
     {
+        // A bookmarked/shared ?edit=slug link should open the editor right away.
+        $this->showForm = $this->editing !== null;
         $this->load($pages, $this->editing);
     }
 
@@ -38,11 +44,19 @@ class Pages extends Component
     public function create(PageService $pages): void
     {
         $this->load($pages, null);
+        $this->showForm = true;
     }
 
     public function edit(PageService $pages, string $slug): void
     {
         $this->load($pages, $slug);
+        $this->showForm = true;
+    }
+
+    /** Hides the editor again without discarding anything already saved. */
+    public function closeForm(): void
+    {
+        $this->showForm = false;
     }
 
     /** New pages: slug follows the title until the admin edits the slug by hand. */
@@ -93,6 +107,7 @@ class Pages extends Component
         session()->now('flash', ['message' => 'Página excluída.', 'type' => 'success']);
         if ($this->editing === $slug) {
             $this->load($pages, null);
+            $this->showForm = false;
         }
     }
 
